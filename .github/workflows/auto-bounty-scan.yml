@@ -1,99 +1,69 @@
-name: Auto-Bounty-Scanner-and-Submitter
+name: Auto-Bounty-Scanner
 
 on:
   schedule:
-    # Run every 6 hours (4 times/day)
+    # Every 6 hours
     - cron: '0 */6 * * *'
   workflow_dispatch:
-    # Allow manual trigger
-    inputs:
-      bounty_type:
-        description: 'Type of bounties to scan'
-        required: false
-        type: choice
-        options:
-          - all
-          - github
-          - hackerone
-          - bugcrowd
-          - custom
 
 jobs:
-  scan-bounties:
+  scan:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
+      - name: Checkout
         uses: actions/checkout@v4
         with:
-          token: ${{ secrets.SCAN_PAT }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+          repository: sparkbountybot/agent-work
+          path: agent-work
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
 
-      - name: Install dependencies
+      - name: Install deps
         run: pip install requests
 
-      - name: Run bounty scanner
-        id: scan
+      - name: Scan bounties
         run: |
-          python3 scripts/auto_bounty_scanner.py
-          echo "scan_result=$(cat /tmp/bounty_scan_result.json)" >> "$GITHUB_OUTPUT"
+          python3 agent-work/scripts/auto_bounty_scanner.py
+          echo "Bounty scan complete"
 
       - name: Process new bounties
         id: process
         run: |
-          # Check if any high-value bounties were found
-          if [ -f /tmp/new_bounties.txt ]; then
-            while IFS= read -r bounty; do
-              echo "Found bounty: $bounty"
-              echo "bounty=$bounty" >> "$GITHUB_OUTPUT"
-            done < /tmp/new_bounties.txt
+          if [ -f /tmp/new_bounties.json ]; then
+            COUNT=$(python3 -c "import json; print(len(json.load(open('/tmp/new_bounties.json'))))")
+            echo "Found $COUNT new bounties"
+            echo "count=$COUNT" >> "$GITHUB_OUTPUT"
+          else
+            echo "count=0" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Create tasks for new bounties
-        if: steps.process.outputs.bounty != ''
+      - name: Generate bounty tasks
+        if: steps.process.outputs.count != '0'
         run: |
-          # Create task files in agent-work/tasks/
-          # This is handled by the submitter script
+          mkdir -p agent-work/tasks
+          python3 agent-work/scripts/auto_generate_tasks.py
 
-      - name: Generate PR submissions
-        if: steps.process.outputs.bounty != ''
+      - name: Push bounty tasks
+        if: steps.process.outputs.count != '0'
         run: |
-          # For each new bounty, generate the code changes and PR
-          # This is automated via the submitter script
-
-  submit-prs:
-    needs: scan-bounties
-    runs-on: ubuntu-latest
-    if: needs.scan-bounties.outputs.scan_result != '""'
-    steps:
-      - name: Checkout and submit
-        uses: actions/checkout@v4
-        with:
-          repository: sparkbountybot/agent-work
-          ref: main
-          token: ${{ secrets.SCAN_PAT }}
-
-      - name: Submit PRs for new bounties
-        run: |
-          # Submit all generated PRs via GitHub API
-          python3 scripts/auto_submit.py
-        env:
-          GITHUB_TOKEN: ${{ secrets.SCAN_PAT }}
-          FORK_USERNAME: sparkbountybot
-          TARGET_REPOS: tenstorrent/tt-metal,grafana/grafana,openai/whisper
+          cd agent-work
+          git config user.email "nexus@nexusshield.io"
+          git config user.name "NexusShield Bounty Bot"
+          git add tasks/
+          git commit -m "Auto-scan: Found new bounties" || echo "No new tasks"
+          git push origin main 2>/dev/null || echo "Push skipped"
 
   notify:
-    needs: submit-prs
+    needs: scan
     runs-on: ubuntu-latest
-    if: always()
     steps:
-      - name: Send notification
+      - name: Summary
         run: |
-          if [ "${{ needs.submit-prs.result }}" = "success" ]; then
-            echo "✅ Bounties found and submitted automatically!"
-          else
-            echo "⚠️ Scanning completed with errors"
-          fi
+          echo "=== Bounty Scan Summary ==="
+          echo "Scan completed at $(date -u)"
+          echo "Check /tmp/new_bounties.json for details"
+          echo "New tasks generated in tasks/ folder if any"

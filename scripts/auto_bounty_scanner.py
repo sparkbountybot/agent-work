@@ -1,261 +1,258 @@
 #!/usr/bin/env python3
-"""
-Auto-Bounty-Scanner — Continuously finds and evaluates bounties
-"""
+"""Auto-Bounty-Scanner - Finds new bounties from multiple sources"""
 import json
 import os
-import requests
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-# Configuration
-BountyTypes = ["github", "hackerone", "bugcrowd", "custom"]
-ValueThresholds = {
-    "github": {"min": 100, "priority": "high"},
-    "hackerone": {"min": 500, "priority": "critical"},
-    "bugcrowd": {"min": 500, "priority": "critical"},
-    "custom": {"min": 1000, "priority": "critical"}
-}
+import requests
+
 
 class BountyScanner:
     def __init__(self):
-        self.results = {"bounties": [], "scanned_at": datetime.now(timezone.utc).isoformat(), "sources": []}
-        self.found_bounties = set()  # Track what we've already seen
-    
-    def scan_github(self, repos=None, labels=None):
-        """Scan GitHub for bounty issues"""
-        results = []
+        self.bounties = []
+        self.seen_issues = set()
         
-        # Default repos to scan if none specified
-        if repos is None:
-            repos = ["tenstorrent/tt-metal", "grafana/grafana", "openai/whisper", 
-                     "pytorch/pytorch", "tensorflow/tensorflow"]
+        # Load existing bounties to avoid duplicates
+        results_path = Path("/tmp/bounty_scan_results.json")
+        if results_path.exists():
+            try:
+                with open(results_path, 'r') as f:
+                    old_bounties = json.load(f)
+                    for b in old_bounties.get('bounties', []):
+                        self.seen_issues.add(b.get('url', b.get('id', '')))
+            except Exception:
+                pass
+
+    def _extract_bounty_amount(self, title, body=""):
+        """Extract dollar amount from title and body."""
+        patterns = [
+            r'\$([\d,]+\.?\d*)',
+            r'\$[\s,]*(\d[\d,]*)',
+            r'([\d,]+\.?\d*)\s*(USD|BND|BNT|tokens|XTM|usd)',
+        ]
         
-        # Default labels
-        if labels is None:
-            labels = ["bounty", "bug-hunt", "governance-bounty", "paid-contribution"]
+        for pattern in patterns:
+            match = re.search(pattern, title + ' ' + body)
+            if match:
+                try:
+                    amount = float(match.group(1).replace(',', ''))
+                    if 'm' in title.lower() or 'million' in title.lower():
+                        amount *= 1_000_000
+                    elif 'k' in title.lower() or 'thousand' in title.lower():
+                        amount *= 1_000
+                    return int(amount)
+                except Exception:
+                    pass
+        return 0
+
+    def scan_tenstorrent(self):
+        """Scan Tenstorrent tt-metal for bounty issues."""
+        print("Scanning Tenstorrent tt-metal bounties...")
+        
+        repos = ['tenstorrent/tt-metal', 'tenstorrent/tt-stitch']
         
         for repo in repos:
-            for label in labels:
-                try:
-                    url = f"https://api.github.com/repos/{repo}/issues"
-                    params = {
-                        "labels": label,
-                        "state": "open",
-                        "per_page": 30,
-                        "sort": "created",
-                        "direction": "desc"
-                    }
-                    headers = {"Accept": "application/vnd.github.v3+json"}
+            try:
+                url = (
+                    f"https://api.github.com/search/issues"
+                    f"?q=repo:{repo}+label:bounty+is:issue+state:open"
+                    f"&sort=updated&order=desc&per_page=30"
+                )
+                r = requests.get(
+                    url,
+                    headers={"Accept": "application/vnd.github.v3+json"},
+                    timeout=10,
+                )
+                
+                if r.status_code == 200:
+                    data = r.json()
+                    items = data.get('items', [])
+                    print(f"  Found {len(items)} issues in {repo}")
                     
-                    # Add PAT for authenticated requests
-                    if "SCAN_PAT" in os.environ:
-                        headers["Authorization"] = f"token {os.environ['SCAN_PAT']}"
-                    
-                    response = requests.get(url, params=params, headers=headers, timeout=30)
-                    
-                    if response.status_code == 200:
-                        issues = response.json()
+                    for issue in items:
+                        issue_url = issue.get('html_url', '')
+                        if issue_url in self.seen_issues:
+                            continue
+                        self.seen_issues.add(issue_url)
                         
-                        for issue in issues:
-                            # Extract bounty info from issue
-                            bounty = self.extract_bounty_info(issue, repo, label)
-                            if bounty:
-                                results.append(bounty)
-                                
-                                # Track found bounties
-                                bounty_id = f"{repo}/{issue['number']}"
-                                if bounty_id not in self.found_bounties:
-                                    self.found_bounties.add(bounty_id)
+                        title = issue.get('title', '')
+                        body = issue.get('body', '') or ''
+                        amount = self._extract_bounty_amount(title, body)
                         
-                        self.results["sources"].append({"repo": repo, "label": label, "count": len(issues)})
-                
-                except Exception as e:
-                    print(f"Error scanning {repo}/{label}: {str(e)}")
-        
-        return results
-    
-    def extract_bounty_info(self, issue, repo, label):
-        """Extract bounty information from an issue"""
-        # Check for dollar amounts in title and body
-        title = issue.get('title', '')
-        body = issue.get('body', '') or ''
-        content = f"{title} {body}"
-        
-        # Look for bounty amounts
-        bounty_amount = self.extract_dollar_amount(content)
-        
-        # Check if it's actually a bounty (has dollar amount or specific labels)
-        is_bounty = (
-            bounty_amount is not None or 
-            "bounty" in label.lower() or 
-            "paid" in label.lower() or
-            "bounty" in title.lower() or
-            "bug-hunt" in title.lower()
-        )
-        
-        if not is_bounty:
-            return None
-        
-        # Extract additional details
-        return {
-            "id": issue["number"],
-            "repo": repo,
-            "title": title,
-            "url": issue["html_url"],
-            "amount": bounty_amount,
-            "priority": "high" if bounty_amount and bounty_amount > 1000 else "medium",
-            "state": "open",
-            "created": issue["created_at"],
-            "updated": issue["updated_at"],
-            "comments": issue["comments"],
-            "labels": [l["name"] for l in issue.get("labels", [])],
-            "type": "github",
-            "description": body[:500] if body else "",
-            "assignees": [a["login"] for a in issue.get("assignees", [])]
-        }
-    
-    def extract_dollar_amount(self, text):
-        """Extract dollar amount from text"""
-        import re
-        matches = re.findall(r'\$(\d[\d,]*\.?\d*)', text)
-        amounts = []
-        for m in matches:
-            try:
-                val = float(str(m).replace(',', ''))
-                if val > 0:
-                    # Check for multipliers
-                    if 'm' in text.lower() or 'million' in text.lower():
-                        val *= 1_000_000
-                    elif 'k' in text.lower() or 'thousand' in text.lower():
-                        val *= 1_000
-                    amounts.append(val)
-            except:
-                pass
-        return max(amounts) if amounts else None
-    
-    def scan_hackerone(self, program_ids=None):
-        """Scan HackerOne for bounties"""
-        results = []
-        
-        if program_ids is None:
-            # Common programs known to have bounties
-            program_ids = ["github", "mozilla", "cloudflare", "automattic"]
-        
-        for program_id in program_ids:
-            try:
-                url = f"https://hackerone.com/api/v2/{program_id}"
-                headers = {"Accept": "application/json"}
-                
-                response = requests.get(url, headers=headers, timeout=30)
-                
-                if response.status_code == 200:
-                    program = response.json()
-                    
-                    # Extract bounty information
-                    bounty = {
-                        "id": program_id,
-                        "repo": f"hackerone/{program_id}",
-                        "title": f"HackerOne Program: {program.get('name', program_id)}",
-                        "url": f"https://hackerone.com/{program_id}",
-                        "amount": program.get('max_bounty', 0),
-                        "priority": "critical",
-                        "state": "open",
-                        "created": datetime.now(timezone.utc).isoformat(),
-                        "updated": datetime.now(timezone.utc).isoformat(),
-                        "comments": 0,
-                        "labels": ["hackerone", "bug-bounty"],
-                        "type": "hackerone",
-                        "description": program.get('description', '')[:500] if program.get('description') else "",
-                        "assignees": []
-                    }
-                    
-                    results.append(bounty)
-                    self.found_bounties.add(f"hackerone/{program_id}")
-            
+                        if amount > 0:
+                            bounty = {
+                                'id': f"{repo}/{issue.get('number', 0)}",
+                                'repo': repo,
+                                'number': issue.get('number', 0),
+                                'title': title,
+                                'amount': amount,
+                                'url': issue_url,
+                                'state': 'open',
+                                'created': issue.get('created_at', ''),
+                                'updated': issue.get('updated_at', ''),
+                                'author': issue.get('user', {}).get('login', ''),
+                                'comments': issue.get('comments', 0),
+                                'description': body[:500] if body else '',
+                                'type': 'tenstorrent',
+                            }
+                            self.bounties.append(bounty)
+                            print(
+                                f"    🔥 {repo}#{issue.get('number')}:"
+                                f" ${amount:,} - {title[:60]}"
+                            )
             except Exception as e:
-                print(f"Error scanning HackerOne program {program_id}: {str(e)}")
+                print(f"  Error scanning {repo}: {str(e)[:200]}")
+
+    def scan_daily_bug_bounties(self):
+        """Scan the dailybugbounties repo."""
+        print("Scanning dailybugbounties repository...")
         
-        return results
-    
-    def scan_bugcrowd(self, program_ids=None):
-        """Scan Bugcrowd for bounties"""
-        results = []
-        
-        if program_ids is None:
-            program_ids = ["shopify", "automattic", "mozilla"]
-        
-        for program_id in program_ids:
-            try:
-                url = f"https://bugcrowd.com/programs/{program_id}"
-                headers = {"Accept": "application/json"}
-                
-                response = requests.get(url, headers=headers, timeout=30)
-                
-                if response.status_code == 200:
-                    program = response.json()
-                    
-                    bounty = {
-                        "id": program_id,
-                        "repo": f"bugcrowd/{program_id}",
-                        "title": f"Bugcrowd Program: {program.get('name', program_id)}",
-                        "url": f"https://bugcrowd.com/{program_id}",
-                        "amount": program.get('max_bounty', 0),
-                        "priority": "critical",
-                        "state": "open",
-                        "created": datetime.now(timezone.utc).isoformat(),
-                        "updated": datetime.now(timezone.utc).isoformat(),
-                        "comments": 0,
-                        "labels": ["bugcrowd", "bug-bounty"],
-                        "type": "bugcrowd",
-                        "description": program.get('description', '')[:500] if program.get('description') else "",
-                        "assignees": []
-                    }
-                    
-                    results.append(bounty)
-                    self.found_bounties.add(f"bugcrowd/{program_id}")
+        try:
+            r = requests.get(
+                'https://raw.githubusercontent.com/krishi-shah/dailybugbounties/main/data/bounties.json',
+                timeout=10,
+            )
             
+            if r.status_code == 200:
+                data = r.json()
+                bounties = data if isinstance(data, list) else data.get('bounties', [])
+                print(f"  Found {len(bounties)} entries")
+                
+                for bounty in bounties[:50]:
+                    if not isinstance(bounty, dict):
+                        continue
+                    
+                    url = bounty.get('url', '')
+                    if not url or url in self.seen_issues:
+                        continue
+                    self.seen_issues.add(url)
+                    
+                    title = bounty.get('title', 'Unknown bounty')
+                    amount = bounty.get('reward', bounty.get('amount', 0))
+                    repo = bounty.get('source', bounty.get('repo', 'unknown'))
+                    
+                    if not amount or amount == 0:
+                        amount = self._extract_bounty_amount(title)
+                    
+                    if amount > 100:
+                        bounty_obj = {
+                            'id': f"daily/{title[:50].replace(' ', '_')}",
+                            'repo': repo,
+                            'number': bounty.get('issue_id', 0),
+                            'title': title,
+                            'amount': int(amount),
+                            'url': url,
+                            'state': bounty.get('state', 'open'),
+                            'created': bounty.get('date', ''),
+                            'updated': bounty.get('date', ''),
+                            'author': bounty.get('author', 'unknown'),
+                            'comments': bounty.get('comments', 0),
+                            'description': bounty.get('description', ''),
+                            'type': 'daily',
+                        }
+                        self.bounties.append(bounty_obj)
+                        print(f"    🔥 {repo}: ${int(amount):,} - {title[:60]}")
+        except Exception as e:
+            print(f"  Error scanning dailybugbounties: {str(e)[:200]}")
+
+    def scan_hackerone(self):
+        """Scan HackerOne for high-value bug bounties."""
+        print("Scanning HackerOne bug bounties...")
+        
+        programs = [
+            {'name': 'github', 'url': 'https://hackerone.com/github'},
+            {'name': 'cloudflare', 'url': 'https://hackerone.com/cloudflare'},
+            {'name': 'mozilla', 'url': 'https://hackerone.com/mozilla'},
+            {'name': 'automattic', 'url': 'https://hackerone.com/automattic'},
+            {'name': 'shopify', 'url': 'https://hackerone.com/shopify'},
+            {'name': 'brave', 'url': 'https://hackerone.com/brave'},
+        ]
+        
+        for program in programs:
+            try:
+                url = f"https://hackerone.com/api/v2/{program['name']}"
+                r = requests.get(url, timeout=10)
+                
+                if r.status_code == 200:
+                    data = r.json()
+                    name = data.get('name', program['name'])
+                    max_bounty = data.get('max_bounty', 0)
+                    
+                    if max_bounty and max_bounty > 10_000:
+                        bounty_obj = {
+                            'id': f"hackerone/{name}",
+                            'repo': f"hackerone/{name}",
+                            'number': 0,
+                            'title': f'HackerOne: {name}',
+                            'amount': int(max_bounty),
+                            'url': program['url'],
+                            'state': 'open',
+                            'created': datetime.now(timezone.utc).isoformat(),
+                            'updated': datetime.now(timezone.utc).isoformat(),
+                            'author': 'hackerone',
+                            'comments': 0,
+                            'description': f'Max bounty: ${int(max_bounty):,} - {name}',
+                            'type': 'hackerone',
+                        }
+                        self.bounties.append(bounty_obj)
+                        print(f"    🔥 {name}: up to ${int(max_bounty):,}")
             except Exception as e:
-                print(f"Error scanning Bugcrowd program {program_id}: {str(e)}")
+                print(f"  Error scanning {program['name']}: {str(e)[:200]}")
+
+    def scan_all(self):
+        """Run all scans and return results."""
+        print("=== Starting Bounty Scan ===")
+        print(f"Time: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
         
-        return results
-    
-    def save_results(self):
-        """Save scan results to file"""
-        os.makedirs('/tmp', exist_ok=True)
-        with open('/tmp/bounty_scan_result.json', 'w') as f:
-            json.dump(self.results, f, indent=2)
+        self.scan_tenstorrent()
+        self.scan_daily_bug_bounties()
+        self.scan_hackerone()
         
-        # Also create a simple text file with new bounties
-        with open('/tmp/new_bounties.txt', 'w') as f:
-            for bounty in self.results["bounties"]:
-                f.write(f"{bounty['repo']}/{bounty['id']} - ${bounty['amount']}
-")
-    
-    def run(self, bounty_type="all"):
-        """Run the scanner for specified types"""
-        print(f"Starting bounty scan for {bounty_type}...")
-        
-        if bounty_type == "all" or bounty_type == "github":
-            results = self.scan_github()
-            self.results["bounties"].extend(results)
-        
-        if bounty_type == "all" or bounty_type == "hackerone":
-            results = self.scan_hackerone()
-            self.results["bounties"].extend(results)
-        
-        if bounty_type == "all" or bounty_type == "bugcrowd":
-            results = self.scan_bugcrowd()
-            self.results["bounties"].extend(results)
-        
-        # Save results
+        self.bounties.sort(key=lambda x: x['amount'], reverse=True)
         self.save_results()
         
-        # Print summary
-        print(f"Scan complete. Found {len(self.results['bounties'])} bounties.")
-        for bounty in self.results["bounties"][:5]:  # Print first 5
-            print(f"  {bounty['repo']}/{bounty['id']} - ${bounty['amount']}")
+        print(f"\n=== Scan Complete ===")
+        print(f"Total bounties found: {len(self.bounties)}")
+        
+        if self.bounties:
+            print("\nTop 5 bounties:")
+            for i, b in enumerate(self.bounties[:5]):
+                print(f"  {i+1}. ${b['amount']:,} - {b['title'][:60]}")
+                print(f"     {b['url']}")
+        
+        return self.bounties
 
-if __name__ == "__main__":
+    def save_results(self):
+        """Save scan results to /tmp."""
+        os.makedirs('/tmp', exist_ok=True)
+        
+        with open('/tmp/bounty_scan_results.json', 'w') as f:
+            json.dump({
+                'scanned_at': datetime.now(timezone.utc).isoformat(),
+                'total_bounties': len(self.bounties),
+                'bounties': self.bounties,
+                'seen_issues': list(self.seen_issues)[:100],
+            }, f, indent=2)
+        
+        high_value = [b for b in self.bounties if b['amount'] >= 500]
+        with open('/tmp/new_bounties.json', 'w') as f:
+            json.dump(high_value, f, indent=2)
+        
+        with open('/tmp/bounty_scan_summary.json', 'w') as f:
+            json.dump({
+                'scanned_at': datetime.now(timezone.utc).isoformat(),
+                'total': len(self.bounties),
+                'high_value_count': len(high_value),
+                'top_bounties': self.bounties[:10] if self.bounties else [],
+            }, f, indent=2)
+
+
+def main():
     scanner = BountyScanner()
-    scanner.run()
+    scanner.scan_all()
+
+
+if __name__ == '__main__':
+    main()
