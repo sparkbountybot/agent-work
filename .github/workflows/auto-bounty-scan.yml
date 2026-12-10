@@ -1,0 +1,99 @@
+name: Auto-Bounty-Scanner-and-Submitter
+
+on:
+  schedule:
+    # Run every 6 hours (4 times/day)
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+    # Allow manual trigger
+    inputs:
+      bounty_type:
+        description: 'Type of bounties to scan'
+        required: false
+        type: choice
+        options:
+          - all
+          - github
+          - hackerone
+          - bugcrowd
+          - custom
+
+jobs:
+  scan-bounties:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.SCAN_PAT }}
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run bounty scanner
+        id: scan
+        run: |
+          python3 scripts/auto_bounty_scanner.py
+          echo "scan_result=$(cat /tmp/bounty_scan_result.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Process new bounties
+        id: process
+        run: |
+          # Check if any high-value bounties were found
+          if [ -f /tmp/new_bounties.txt ]; then
+            while IFS= read -r bounty; do
+              echo "Found bounty: $bounty"
+              echo "bounty=$bounty" >> "$GITHUB_OUTPUT"
+            done < /tmp/new_bounties.txt
+          fi
+
+      - name: Create tasks for new bounties
+        if: steps.process.outputs.bounty != ''
+        run: |
+          # Create task files in agent-work/tasks/
+          # This is handled by the submitter script
+
+      - name: Generate PR submissions
+        if: steps.process.outputs.bounty != ''
+        run: |
+          # For each new bounty, generate the code changes and PR
+          # This is automated via the submitter script
+
+  submit-prs:
+    needs: scan-bounties
+    runs-on: ubuntu-latest
+    if: needs.scan-bounties.outputs.scan_result != '""'
+    steps:
+      - name: Checkout and submit
+        uses: actions/checkout@v4
+        with:
+          repository: sparkbountybot/agent-work
+          ref: main
+          token: ${{ secrets.SCAN_PAT }}
+
+      - name: Submit PRs for new bounties
+        run: |
+          # Submit all generated PRs via GitHub API
+          python3 scripts/auto_submit.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.SCAN_PAT }}
+          FORK_USERNAME: sparkbountybot
+          TARGET_REPOS: tenstorrent/tt-metal,grafana/grafana,openai/whisper
+
+  notify:
+    needs: submit-prs
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: Send notification
+        run: |
+          if [ "${{ needs.submit-prs.result }}" = "success" ]; then
+            echo "✅ Bounties found and submitted automatically!"
+          else
+            echo "⚠️ Scanning completed with errors"
+          fi
