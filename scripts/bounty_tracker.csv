@@ -1,0 +1,5 @@
+task,type,status,target,reward,focus,next_step,deadline
+Bounty,HackerOne,Ready,Basecamp/HEY,$100-$10k,IDOR,XSS,Auth Bypass,Register and scan scope,Dec 15
+Bounty,HackerOne,Planning,Okta,Up to $1M,Auth Bypass,MFA,Sessions,Create test accounts,Dec 31
+Bounty,HackerOne,Planning,Shopify,Up to $200k,Web Apps,Business Logic,Webhooks,Map attack surface,Jan 31
+Bounty,HackerOne,Planning,Vercel Sandbox,Up to $50k,Container Escape,Priv Esc,Network Isolation,Read scope,Jan 31
