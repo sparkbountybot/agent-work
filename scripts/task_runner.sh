@@ -1,24 +1,32 @@
 #!/bin/bash
-# agent-work task runner - for Andy's PC
-# Usage: ./task_runner.sh <task_id>
-
 set -e
 
-TASK_DIR="$(pwd)/tasks"
-IPRO_DIR="$(pwd)/in-progress"
-RESULTS_DIR="$(pwd)/results"
+# Determine working directory
+WORK_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$WORK_DIR"
+
+TASK_DIR="$WORK_DIR/tasks"
+IPRO_DIR="$WORK_DIR/in-progress"
+RESULTS_DIR="$WORK_DIR/results"
 
 TASK_ID="$1"
 
 if [ -z "$TASK_ID" ]; then
     echo "Available tasks:"
-    ls -1 "$TASK_DIR"/*.md 2>/dev/null || echo "  (no tasks)"
+    ls -1 "$TASK_DIR"/*.md 2>/dev/null | while read f; do basename "$f"; done || echo "  (none)"
     exit 1
 fi
 
-TASK_FILE=$(ls "$TASK_DIR/${TASK_ID}_*.md" 2>/dev/null | head -1)
+# Find task file
+TASK_FILE=""
+for f in "$TASK_DIR"/*; do
+    if [[ "$f" == *"${TASK_ID}_"* ]] && [[ "$f" == *.md ]]; then
+        TASK_FILE="$f"
+        break
+    fi
+done
 
-if [ -z "$TASK_FILE" ]; then
+if [ -z "$TASK_FILE" ] || [ ! -f "$TASK_FILE" ]; then
     echo "Error: Task $TASK_ID not found"
     exit 1
 fi
@@ -27,24 +35,24 @@ fi
 mv "$TASK_FILE" "$IPRO_DIR/"
 echo "✓ Claimed $TASK_ID"
 
-# Clone tt-metal if needed
-TT_METAL_DIR="$HOME/tt-metal"
-if [ ! -d "$TT_METAL_DIR/.git" ]; then
-    echo "Cloning tt-metal..."
-    git clone https://github.com/tenstorrent/tt-metal.git "$TT_METAL_DIR"
-fi
-
-# Setup git
-git config user.email "andy-pc@sparkbountybot.local" 2>/dev/null || true
-git config user.name "andy-pc" 2>/dev/null || true
-
+# Print task
 echo ""
 echo "=== $TASK_ID ==="
-cat "$IPRO_DIR/$TASK_FILE"
+cat "$IPRO_DIR/$(basename "$TASK_FILE")"
 
 echo ""
-echo "=== Working ==="
-echo "Modify files in place, then commit:"
+echo "=== Next steps ==="
+echo "Clone tt-metal (for TT-002):"
+echo "  git clone https://github.com/tenstorrent/tt-metal.git"
+echo ""
+echo "After working, commit and push:"
+echo "  cd $WORK_DIR"
 echo "  git add -A"
-echo "  git commit -m '$TASK_ID: completed'"
+echo "  git commit -m "$TASK_ID: working on it""
 echo "  git push origin main"
+echo "  git push origin main --tags"
+
+# Open file in VSCode if available
+if command -v code >/dev/null 2>&1; then
+    code "$IPRO_DIR/$(basename "$TASK_FILE")" 2>/dev/null || true
+fi
