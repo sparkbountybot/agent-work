@@ -1,0 +1,11 @@
+{
+  "task_id": "TASK-003",
+  "status": "completed",
+  "completed_at": "2026-12-10T...",
+  "summary": "PR created successfully",
+  "pr_url": "https://github.com/tenstorrent/tt-metal/pull/XXXXX",
+  "pr_number": "XXXXX",
+  "output": "PR URL: https://...",
+  "errors": [],
+  "next_steps": ["monitor CI", "wait for review"]
+}
