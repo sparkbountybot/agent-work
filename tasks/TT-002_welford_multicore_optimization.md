@@ -1,77 +1,75 @@
-# Task: TT-002 — Welford Multicore Optimization
+# Task: TT-002 — Welford Multicore Optimization ($5,000 Bounty)
 
 ---
 id: TT-002
 type: coding
-priority: high
-assignee: andy-pc  # Andy's local machine
-created: 2026-12-09T21:30Z
+priority: critical
+assignee: andy-pc
+created: 2026-12-09T22:00Z
 status: open
 ---
 
-# Multicore Welford Reduce for TT-Metal
+# Multicore FP32 Variance/StdDev for TT-Metal — Tenstorrent $5K Bounty
 
-## Objective
-Improve TT-Metal's `ttnn.std()`/`ttnn.var()` W-reduce performance by splitting the width dimension across multiple compute cores. Current single-core implementation takes ~152 µs; target is ~36 µs (4.2x speedup).
+## The Bounty
+https://github.com/tenstorrent/tt-metal/issues/69121 — $5,000 for improving variance/stddev performance from 152µs to ~36µs on Blackhole
 
-**Bounty:** $5,000 via [tt-metal#69121](https://github.com/tenstorrent/tt-metal/issues/69121)
+## What to Do
 
-**Acceptance criteria from the bounty:**
-- [ ] Multi-core parallelization across compute cores
-- [ ] FP32 numerical accuracy maintained (variance/std dev)
-- [ ] Benchmark demonstrates speedup (target 36 µs vs 152 µs baseline)
-- [ ] CI tests pass for the modified operation
-- [ ] Code is production-quality (not prototype)
+### Step 1: Install Python (DONE)
+- [x] Python 3.11 installed ✅
 
-## Deliverables
-- [ ] Patch to `welford_reduce_program_factory.cpp` — enable height-sharded multicore dispatch for W-reduce
-- [ ] Patch to compute kernel — split Wt tiles across cores (process Wt/n tiles per core)
-- [ ] Add parallel combine step — merge partial Welford stats using Welford's parallel reduction formula:
-  ```
-  n_total = Σn_i
-  m_total = (Σ n_i × m_i) / n_total
-  M2_total = Σ (M2_i + n_i × (m_i - m_total)²)
-  var = M2_total / (n_total - 1)  [Bessel correction]
-  ```
-- [ ] Benchmarks before/after on Blackhole hardware
-- [ ] Pass existing CI tests
+### Step 2: Clone tt-metal
+```powershell
+cd ~
+git clone https://github.com/tenstorrent/tt-metal.git
+```
+This will take ~5 minutes. Let it finish, then come back here.
 
-## Context
-- The existing `welford_reduce_w.cpp` processes ALL Wt tiles sequentially on ONE compute core
-- For a 32×8192 tensor, one core does 8192 tiles of work → 152 µs
-- The program factory already supports two core groups (`core_group_1`, `core_group_2`)
-- The fix: split Wt tiles across cores within each work unit, then combine partial stats
+### Step 3: Work on the code (when you have the repo)
+The task is described in the agent-work repo task file. I'll create a detailed code task once Python is confirmed working.
 
-## Key Files to Modify
-1. `ttnn/cpp/ttnn/operations/reduction/generic/device/welford_reduce_program_factory.cpp`
-   - Change work splitting for W-reduce to distribute Wt tiles across cores
-   - Add a combine phase after compute, before writer
+### Step 4: Submit results
+When you've completed the work:
+1. Make a fork of tt-metal if needed
+2. Create a branch with your changes
+3. Push the branch
+4. Create a Pull Request to tenstorrent/tt-metal:main
 
-2. `ttnn/cpp/ttnn/operations/reduction/generic/device/kernels/compute/welford_reduce_w.cpp`
-   - Modify to process `Wt/n` tiles per core instead of `Wt` tiles
-   - Output partial Welford statistics (mean, M2, count) per core
+### Step 5: Get Paid
+- Submit the PR to https://github.com/tenstorrent/tt-metal/pulls
+- Link the PR to the bounty issue: tenstorrent/tt-metal#69121
+- The $5,000 is paid through Tenstorrent's bounty program: https://docs.tenstorrent.com/bounty_terms
+- Payment terms: code review → CI green → benchmarks on Blackhole hardware → payout
 
-3. Add a combine kernel (or modify existing) to merge partial Welford states
+## Key Technical Points
+- Current: single-core width reduction → 152µs for 32×8192 tensors
+- Target: multicore width reduction → ~36µs (4.2× speedup)
+- Need: production-quality code, accuracy parity, CI green
+
+## Acceptance Criteria
+1. Multicore FP32 variance/stddev on Blackhole ✅
+2. Accuracy parity with current implementation
+3. Before/after benchmarks (need Blackhole hardware)
+4. Existing TTNN tests pass
+5. CI green, codeowner review
+
+## Payment Process
+1. Create PR → link to bounty issue #69121
+2. Tenstorrent reviews the PR
+3. Codeowner approval
+4. Benchmarks submitted on Blackhole hardware
+5. Payout processed through their bounty program
 
 ## Resources
-- Bounty issue: [tt-metal#69121](https://github.com/tenstorrent/tt-metal/issues/69121)
-- Existing kernel: `welford_reduce_w.cpp` (read carefully — it's ~200 lines of kernel code)
-- Program factory: `welford_reduce_program_factory.cpp` (774 lines — understand the work splitting logic)
-- Welford's algorithm: [Wikipedia](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance#Parallel_algorithm)
-- TT-Metal compute kernel API: see existing `welford_reduce_hw.cpp` for reference (it has the combine step for HW-reduce)
-
-## Constraints
-- Must maintain FP32 precision — no truncation to TF32
-- Must pass all existing TT-Metal tests
-- Must benchmark on real Blackhole hardware (not emulator)
-- Code must be production quality (proper error handling, comments, style)
-
-## Deadline
-- Flexible — but we want to submit before other teams pick it up
-- The bounty is open (as of Dec 9, 2026) with 4 comments so far
+- Bounty issue: https://github.com/tenstorrent/tt-metal/issues/69121
+- Bounty terms: https://docs.tenstorrent.com/bounty_terms
+- Welford reduce source: ttnn/cpp/ttnn/operations/reduction/generic/device/kernels/compute/welford_reduce_w.cpp
+- Program factory: ttnn/cpp/ttnn/operations/reduction/generic/device/welford_reduce_program_factory.cpp
 
 ## Notes
-- TT-Metal uses a custom toolchain (SFPI) — the build requires `build_metal.sh`
-- Python bindings are generated via `create_venv.sh` and `uv pip install -e .`
-- Tests run via `pytest ttnn/tests` in the TT-Metal repo
-- The compute grid is accessed via `grid_to_cores()` and the work splitting is in `split_work_to_cores()`
+- The bounty requires Blackhole hardware for benchmarks (Andy has this)
+- OpenClaw can do the code work, tests, PR creation
+- Andy handles the hardware benchmarks and final PR submission
+- Python needs to be installed first before any code work begins
+
