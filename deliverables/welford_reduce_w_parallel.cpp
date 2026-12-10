@@ -20,7 +20,7 @@
 
 // Runtime arguments for parallel W-reduce:
 // arg0: core_id
-// arg1: num_cores_in_group  
+// arg1: num_cores_in_group
 // arg2: NC_per_core
 // arg3: my_Wt
 // arg4: total_Wt

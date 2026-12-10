@@ -1,79 +1,94 @@
-# Task: TT-002 — Multicore Welford Kernel (Step 1 of 3)
+# Task: TT-002 — Install Multicore Welford Kernel
 
 ---
 id: TT-002
 type: coding
 priority: critical
 assignee: andy-pc
-created: 2026-12-09T22:00Z
+created: 2026-12-10T01:00Z
 status: open
 ---
 
-# Install the Parallel Kernel on Your PC
+# TT-002: Install Multicore Welford Kernel for TT-Metal
 
-## Step 1: Copy the file (copy/paste these commands)
+## Context
+- $5,000 bounty from Tenstorrent: https://github.com/tenstorrent/tt-metal/issues/69121
+- Current W-reduce: 152µs (single core) → Target: ~36µs (multi-core)
 
-Open PowerShell and run:
+## Step 1: Pull latest from agent-work
 ```powershell
-# 1. Make sure you have the deliverables folder
 cd ~/agent-work
-ls deliverables/
+git pull origin main
+```
 
-# 2. Copy the parallel kernel to your tt-metal folder
-Copy-Item -Path "deliverables/welford_reduce_w_parallel.cpp" -Destination "$HOME/tt-metal/ttnn/cpp/ttnn/operations/reduction/generic/device/kernels/compute/welford_reduce_w_parallel.cpp"
+## Step 2: Check for deliverables
+```powershell
+ls ~/agent-work/deliverables/
+```
+You should see `welford_reduce_w_parallel.cpp`
 
-# 3. Verify it was copied
+## Step 3: Copy the parallel kernel to tt-metal
+```powershell
+Copy-Item -Path "$HOME/agent-work/deliverables/welford_reduce_w_parallel.cpp" -Destination "$HOME/tt-metal/ttnn/cpp/ttnn/operations/reduction/generic/device/kernels/compute/welford_reduce_w_parallel.cpp" -Force
 Test-Path "$HOME/tt-metal/ttnn/cpp/ttnn/operations/reduction/generic/device/kernels/compute/welford_reduce_w_parallel.cpp"
 ```
 
-## Step 2: Modify the program factory (one small change)
-
-Open this file in VS Code or your editor:
-```
-$HOME/tt-metal/ttnn/cpp/ttnn/operations/reduction/generic/device/welford_reduce_program_factory.cpp
+## Step 4: Modify the program factory (ONE LINE CHANGE)
+Open this file in VS Code or Notepad:
+```powershell
+notepad "$HOME/tt-metal/ttnn/cpp/ttnn/operations/reduction/generic/device/welford_reduce_program_factory.cpp"
 ```
 
 Find this line (around line 500-510):
-```cpp
+```
 compute_kernel = reduce_w
                      ? "ttnn/cpp/ttnn/operations/reduction/generic/device/kernels/compute/welford_reduce_w.cpp"
-                     : "ttnn/cpp/ttnn/operations/reduction/generic/device/kernels/compute/welford_reduce_h.cpp";
 ```
 
 Change it to:
-```cpp
+```
 compute_kernel = reduce_w
                      ? (num_cores > 1
                           ? "ttnn/cpp/ttnn/operations/reduction/generic/device/kernels/compute/welford_reduce_w_parallel.cpp"
                           : "ttnn/cpp/ttnn/operations/reduction/generic/device/kernels/compute/welford_reduce_w.cpp")
-                     : "ttnn/cpp/ttnn/operations/reduction/generic/device/kernels/compute/welford_reduce_h.cpp";
 ```
 
-That's it — just add the `num_cores > 1` check.
+Save the file.
 
-## Step 3: Build and test
-
+## Step 5: Build tt-metal
 ```powershell
 cd ~/tt-metal
 ./build_metal.sh --build-ttnn-tests --build-type Debug
 ```
+This takes ~10-20 minutes. Wait for it to finish.
 
-Then run the Welford tests:
+## Step 6: Run Welford tests
 ```powershell
 pytest ttnn/tests/operations/reduction/test_welford.py -v -k welford
 ```
 
-## If it compiles:
-- Push the changes to your fork: `git push origin main` (or your fork branch)
-- Create a PR to tenstorrent/tt-metal
-- Link the PR to bounty issue #69121
+## Step 7: If tests pass — push to your fork
+```powershell
+cd ~/tt-metal
+git branch parallel-welford_reduce_w
+git checkout parallel-welford_reduce_w
+git add -A
+git commit -m "Multicore Welford reduce for W dimension"
+git push origin parallel-welford_reduce_w
+```
 
-## If it fails:
-- Post the error here and I'll fix it
-- Most likely the program factory needs more changes
+Then create a PR at https://github.com/tenstorrent/tt-metal/pulls and link to bounty issue #69121.
 
 ## Resources
-- Bounty: https://github.com/tenstorrent/tt-metal/issues/69121
 - Parallel kernel file: deliverables/welford_reduce_w_parallel.cpp
-- Program factory: $HOME/tt-metal/ttnn/cpp/ttnn/operations/reduction/generic/device/welford_reduce_program_factory.cpp
+- Program factory: ttnn/cpp/ttnn/operations/reduction/generic/device/welford_reduce_program_factory.cpp
+- Bounty issue: https://github.com/tenstorrent/tt-metal/issues/69121
+- Bounty terms: https://docs.tenstorrent.com/bounty_terms
+
+## Notes
+- The parallel kernel splits Wt tiles across multiple compute cores
+- Each core processes my_Wt tiles (Wt / num_cores) instead of all Wt tiles
+- The combine kernel (separate file) merges partial statistics from all cores
+- The program factory change enables the parallel kernel when num_cores > 1
+- After compiling and testing, push to your fork and submit the PR to get paid
 
