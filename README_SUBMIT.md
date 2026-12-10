@@ -4,7 +4,7 @@
 
 1. **Export your PAT**:
    ```powershell
-   $env:TT_METAL_PAT = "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"
+   $env:TT_METAL_PAT = "your_pat_here"
    ```
 
 2. **Clone agent-work deliverables**:
@@ -34,4 +34,3 @@ This script will:
 - "Authentication failed" → Make sure TT_METAL_PAT is set
 - "Branch already exists" → Delete the branch and try again
 - "PR already exists" → Check if it was already submitted
-
