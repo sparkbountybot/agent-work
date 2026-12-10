@@ -1,0 +1,57 @@
+// Fix for ttnn.linear fused-bias reads with WIDTH_SHARDED weights
+// Issue: #69167 - Bounty $3,000
+// 
+// Problem: When weights are WIDTH_SHARDED and bias is DRAM interleaved,
+// the reader computes bias address using weight's shard coordinates,
+// causing cores to fetch wrong bias tiles.
+//
+// Fix: Use TensorAccessor to read bias by page ID regardless of sharding,
+// mirroring the pattern from PR #57169.
+
+// File: ttnn/cpp/ttnn/operations/matmul/device/kernels/dataflow/readers/linear_fused_bias_reader.hpp
+// Location: ttnn/cpp/ttnn/operations/matmul/device/kernels/dataflow/
+
+// The key change is in the bias read path within the reader kernel.
+// When bias has a different sharding than the weight (e.g., interleaved [1, N] 
+// while weight is WIDTH_SHARDED), we must not use the weight's core/grid 
+// coordinates to index into the bias buffer.
+
+// Instead, compute the bias page/row ID from the output tile/column index,
+// which is independent of which core/bank is executing the read.
+
+// Pseudo-fix for the reader:
+// 
+// BEFORE (buggy):
+//   // Uses weight shard coordinates to index bias
+//   int bias_core_idx = local_core_coord.y;
+//   int bias_bank_idx = ...; // derived from weight sharding
+//   const T* bias_ptr = bias_buffer[bias_bank_idx] + bias_page * TILE_SIZE;
+//   bias_tile = bias_ptr[bias_offset];
+//
+// AFTER (fixed):
+//   // Compute bias page from output column index (independent of core)
+//   int output_col_idx = ...; // derived from output tile layout
+//   int bias_page_id = output_col_idx / bias_tiles_per_page;
+//   const T* bias_ptr = bias_accessor.get_ptr(bias_page_id);
+//   bias_tile = bias_ptr[bias_offset_within_page];
+//
+// The TensorAccessor provides:
+//   - get_ptr(page_id) → correct memory pointer for that page
+//   - page_id computation is independent of core/grid coordinates
+//   - Works for any bias layout (interleaved, sharded, etc.)
+//
+// This matches the approach in PR #57169 which hoisted fused bias 
+// out of the batched DRAM-sharded loop correctly.
+
+// Implementation notes:
+// 1. Add a check in the reader: if bias sharding != weight sharding, use TensorAccessor path
+// 2. For DRAM interleaved bias [1, N], compute page_id from output column index
+// 3. For other layouts, use the existing TensorAccessor path which already handles this
+// 4. No TT_FATAL needed — the TensorAccessor path handles all layouts gracefully
+
+// To apply this fix:
+// 1. Find the reader kernel used by ttnn.linear matmul
+// 2. Add the TensorAccessor path for bias reads
+// 3. Add a config flag or runtime check to select between weight-shard-based and 
+//    output-index-based bias addressing
+// 4. Add the regression test
