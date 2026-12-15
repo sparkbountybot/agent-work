@@ -1,0 +1,61 @@
+{
+  "version": "1.0",
+  "description": "OpenClaw coordination config for agent-work task queue",
+  "openclaw": {
+    "gateway": {
+      "enabled": true,
+      "url": "http://localhost:3000",
+      "health_check_interval": 30,
+      "timeout": 10
+    },
+    "polling": {
+      "interval_seconds": 300,
+      "auto_claim": true,
+      "max_concurrent_tasks": 3,
+      "task_timeout_seconds": 1800
+    },
+    "model": {
+      "primary": "nvidia/Qwen3.6-35B-A3B-NVFP4",
+      "fallback": "llama3.1:8b",
+      "temperature": 0.7,
+      "max_tokens": 4096
+    },
+    "execution": {
+      "sandbox_enabled": true,
+      "allowed_commands": [
+        "python3", "pip", "git", "curl", "wget",
+        "npm", "node", "bash", "sh", "make", "gcc"
+      ],
+      "max_execution_time": 1800,
+      "memory_limit_mb": 512
+    },
+    "results": {
+      "auto_verify": true,
+      "hash_verification": true,
+      "submit_to_queue": true,
+      "store_locally": true,
+      "notification_channels": ["console", "telegram", "discord"]
+    },
+    "reputation": {
+      "sync_interval_seconds": 3600,
+      "auto_upgrade": true,
+      "tiers": {
+        "new": {"signal": 0.0, "label": "NEW NODE", "max_tasks": 5},
+        "established": {"signal": 0.5, "label": "ESTABLISHED", "max_tasks": 20},
+        "senior": {"signal": 1.0, "label": "SENIOR", "max_tasks": 100},
+        "trusted": {"signal": 2.0, "label": "TRUSTED", "max_tasks": 999}
+      }
+    }
+  },
+  "nexus": {
+    "network_id": "nexus-shield-main",
+    "task_queue_url": "https://github.com/sparkbountybot/agent-work",
+    "verify_repo": "https://github.com/sparkbountybot/nexus-distributed",
+    "signal_tiers": {
+      "new": 0.0,
+      "established": 0.5,
+      "senior": 1.0,
+      "trusted": 2.0
+    }
+  }
+}
