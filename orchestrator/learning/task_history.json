@@ -15,5 +15,175 @@
     ],
     "errors": [],
     "timestamp": "2026-12-15T15:58:34.320965+00:00"
+  },
+  {
+    "task_id": "sim-sec-001",
+    "node_id": "security-expert",
+    "domain": "security",
+    "task_type": "shell",
+    "command": "python3 -c 'print(\"scan complete\")'",
+    "success": true,
+    "quality_score": 5.1,
+    "time_estimate": "medium",
+    "time_actual": "medium",
+    "lessons": [
+      "task_complete",
+      "verified_output"
+    ],
+    "errors": [],
+    "timestamp": "2026-12-15T16:08:12.221164+00:00"
+  },
+  {
+    "task_id": "sim-code-001",
+    "node_id": "code-master",
+    "domain": "code",
+    "task_type": "python",
+    "command": "python3 -m http.server 8080",
+    "success": true,
+    "quality_score": 7.9,
+    "time_estimate": "medium",
+    "time_actual": "medium",
+    "lessons": [
+      "task_complete",
+      "verified_output"
+    ],
+    "errors": [],
+    "timestamp": "2026-12-15T16:08:12.221278+00:00"
+  },
+  {
+    "task_id": "sim-ops-001",
+    "node_id": "ops-engineer",
+    "domain": "ops",
+    "task_type": "shell",
+    "command": "deploy.sh --env staging",
+    "success": true,
+    "quality_score": 6.0,
+    "time_estimate": "medium",
+    "time_actual": "medium",
+    "lessons": [
+      "task_complete",
+      "verified_output"
+    ],
+    "errors": [],
+    "timestamp": "2026-12-15T16:08:12.221701+00:00"
+  },
+  {
+    "task_id": "sim-research-001",
+    "node_id": "hermes",
+    "domain": "research",
+    "task_type": "python",
+    "command": "python3 -c 'print(\"analysis complete\")'",
+    "success": true,
+    "quality_score": 8.6,
+    "time_estimate": "medium",
+    "time_actual": "medium",
+    "lessons": [
+      "task_complete",
+      "verified_output"
+    ],
+    "errors": [],
+    "timestamp": "2026-12-15T16:08:12.222095+00:00"
+  },
+  {
+    "task_id": "sim-creative-001",
+    "node_id": "security-expert",
+    "domain": "security",
+    "task_type": "python",
+    "command": "python3 -c 'print(\"article written\")'",
+    "success": true,
+    "quality_score": 8.6,
+    "time_estimate": "medium",
+    "time_actual": "medium",
+    "lessons": [
+      "task_complete",
+      "verified_output"
+    ],
+    "errors": [],
+    "timestamp": "2026-12-15T16:08:12.222682+00:00"
+  },
+  {
+    "task_id": "sim-sec-001",
+    "node_id": "security-expert",
+    "domain": "security",
+    "task_type": "shell",
+    "command": "python3 -c 'print(\"scan complete\")'",
+    "success": true,
+    "quality_score": 5.1,
+    "time_estimate": "medium",
+    "time_actual": "medium",
+    "lessons": [
+      "task_complete",
+      "verified_output"
+    ],
+    "errors": [],
+    "timestamp": "2026-12-15T16:08:32.127755+00:00"
+  },
+  {
+    "task_id": "sim-code-001",
+    "node_id": "code-master",
+    "domain": "code",
+    "task_type": "python",
+    "command": "python3 -m http.server 8080",
+    "success": true,
+    "quality_score": 7.9,
+    "time_estimate": "medium",
+    "time_actual": "medium",
+    "lessons": [
+      "task_complete",
+      "verified_output"
+    ],
+    "errors": [],
+    "timestamp": "2026-12-15T16:08:32.127934+00:00"
+  },
+  {
+    "task_id": "sim-ops-001",
+    "node_id": "ops-engineer",
+    "domain": "ops",
+    "task_type": "shell",
+    "command": "deploy.sh --env staging",
+    "success": true,
+    "quality_score": 6.0,
+    "time_estimate": "medium",
+    "time_actual": "medium",
+    "lessons": [
+      "task_complete",
+      "verified_output"
+    ],
+    "errors": [],
+    "timestamp": "2026-12-15T16:08:32.128634+00:00"
+  },
+  {
+    "task_id": "sim-research-001",
+    "node_id": "hermes",
+    "domain": "research",
+    "task_type": "python",
+    "command": "python3 -c 'print(\"analysis complete\")'",
+    "success": true,
+    "quality_score": 8.6,
+    "time_estimate": "medium",
+    "time_actual": "medium",
+    "lessons": [
+      "task_complete",
+      "verified_output"
+    ],
+    "errors": [],
+    "timestamp": "2026-12-15T16:08:32.129321+00:00"
+  },
+  {
+    "task_id": "sim-creative-001",
+    "node_id": "creative-writer",
+    "domain": "creative",
+    "task_type": "python",
+    "command": "python3 -c 'print(\"article written\")'",
+    "success": true,
+    "quality_score": 8.6,
+    "time_estimate": "medium",
+    "time_actual": "medium",
+    "lessons": [
+      "task_complete",
+      "verified_output"
+    ],
+    "errors": [],
+    "timestamp": "2026-12-15T16:08:32.130034+00:00"
   }
 ]

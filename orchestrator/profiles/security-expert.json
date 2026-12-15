@@ -1,0 +1,75 @@
+{
+  "node_id": "security-expert",
+  "node_type": "node",
+  "email": "",
+  "is_reference": false,
+  "capabilities": {
+    "security": {
+      "tasks_completed": 21,
+      "tasks_successful": 21,
+      "avg_quality": 7.86,
+      "confidence": 0.95,
+      "tier": "expert",
+      "lessons": [
+        "learned_security_0",
+        "learned_security_1",
+        "learned_security_2",
+        "learned_security_3",
+        "task_complete",
+        "verified_output"
+      ]
+    },
+    "research": {
+      "tasks_completed": 0,
+      "tasks_successful": 0,
+      "avg_quality": 0.0,
+      "confidence": 0.0,
+      "tier": "beginner",
+      "lessons": []
+    },
+    "code": {
+      "tasks_completed": 0,
+      "tasks_successful": 0,
+      "avg_quality": 0.0,
+      "confidence": 0.0,
+      "tier": "beginner",
+      "lessons": []
+    },
+    "ops": {
+      "tasks_completed": 0,
+      "tasks_successful": 0,
+      "avg_quality": 0.0,
+      "confidence": 0.0,
+      "tier": "beginner",
+      "lessons": []
+    },
+    "creative": {
+      "tasks_completed": 0,
+      "tasks_successful": 0,
+      "avg_quality": 0.0,
+      "confidence": 0.0,
+      "tier": "beginner",
+      "lessons": []
+    },
+    "analysis": {
+      "tasks_completed": 0,
+      "tasks_successful": 0,
+      "avg_quality": 0.0,
+      "confidence": 0.0,
+      "tier": "beginner",
+      "lessons": []
+    },
+    "generic": {
+      "tasks_completed": 0,
+      "tasks_successful": 0,
+      "avg_quality": 0.0,
+      "confidence": 0.0,
+      "tier": "beginner",
+      "lessons": []
+    }
+  },
+  "overall_signal": 0.5,
+  "verified_count": 5,
+  "created_at": "2026-12-15T16:08:32.125840+00:00",
+  "updated_at": "2026-12-15T16:08:32.127753+00:00"
+}

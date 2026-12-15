@@ -1,0 +1,71 @@
+{
+  "node_id": "security-scout",
+  "node_type": "node",
+  "email": "",
+  "is_reference": false,
+  "capabilities": {
+    "security": {
+      "tasks_completed": 12,
+      "tasks_successful": 12,
+      "avg_quality": 7.0,
+      "confidence": 0.6,
+      "tier": "expert",
+      "lessons": [
+        "learned_security_0",
+        "learned_security_1"
+      ]
+    },
+    "research": {
+      "tasks_completed": 0,
+      "tasks_successful": 0,
+      "avg_quality": 0.0,
+      "confidence": 0.0,
+      "tier": "beginner",
+      "lessons": []
+    },
+    "code": {
+      "tasks_completed": 0,
+      "tasks_successful": 0,
+      "avg_quality": 0.0,
+      "confidence": 0.0,
+      "tier": "beginner",
+      "lessons": []
+    },
+    "ops": {
+      "tasks_completed": 0,
+      "tasks_successful": 0,
+      "avg_quality": 0.0,
+      "confidence": 0.0,
+      "tier": "beginner",
+      "lessons": []
+    },
+    "creative": {
+      "tasks_completed": 0,
+      "tasks_successful": 0,
+      "avg_quality": 0.0,
+      "confidence": 0.0,
+      "tier": "beginner",
+      "lessons": []
+    },
+    "analysis": {
+      "tasks_completed": 0,
+      "tasks_successful": 0,
+      "avg_quality": 0.0,
+      "confidence": 0.0,
+      "tier": "beginner",
+      "lessons": []
+    },
+    "generic": {
+      "tasks_completed": 0,
+      "tasks_successful": 0,
+      "avg_quality": 0.0,
+      "confidence": 0.0,
+      "tier": "beginner",
+      "lessons": []
+    }
+  },
+  "overall_signal": 1.0,
+  "verified_count": 0,
+  "created_at": "2026-12-15T16:08:32.125818+00:00",
+  "updated_at": "2026-12-15T16:08:32.125819+00:00"
+}

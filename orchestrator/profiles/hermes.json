@@ -5,27 +5,31 @@
   "is_reference": true,
   "capabilities": {
     "security": {
-      "tasks_completed": 20,
-      "tasks_successful": 20,
-      "avg_quality": 8.0,
+      "tasks_completed": 22,
+      "tasks_successful": 22,
+      "avg_quality": 7.9,
       "confidence": 0.95,
       "tier": "expert",
       "lessons": [
         "security_research",
         "vulnerability_assessment",
-        "code_review"
+        "code_review",
+        "task_complete",
+        "verified_output"
       ]
     },
     "research": {
-      "tasks_completed": 15,
-      "tasks_successful": 15,
-      "avg_quality": 7.5,
+      "tasks_completed": 19,
+      "tasks_successful": 19,
+      "avg_quality": 7.73,
       "confidence": 0.95,
       "tier": "expert",
       "lessons": [
         "academic_reading",
         "analysis",
-        "synthesis"
+        "synthesis",
+        "task_complete",
+        "verified_output"
       ]
     },
     "code": {
@@ -43,16 +47,18 @@
       ]
     },
     "ops": {
-      "tasks_completed": 10,
-      "tasks_successful": 10,
-      "avg_quality": 7.0,
+      "tasks_completed": 11,
+      "tasks_successful": 11,
+      "avg_quality": 6.91,
       "confidence": 0.95,
       "tier": "expert",
       "lessons": [
         "devops",
         "ci_cd",
         "deployment",
-        "monitoring"
+        "monitoring",
+        "task_complete",
+        "verified_output"
       ]
     },
     "creative": {
@@ -88,8 +94,8 @@
       "lessons": []
     }
   },
-  "overall_signal": 2.0,
-  "verified_count": 0,
-  "created_at": "2026-12-15T15:58:34.318726+00:00",
-  "updated_at": "2026-12-15T15:58:34.318738+00:00"
+  "overall_signal": 0.5,
+  "verified_count": 7,
+  "created_at": "2026-12-15T16:08:32.125687+00:00",
+  "updated_at": "2026-12-15T16:08:32.129319+00:00"
 }

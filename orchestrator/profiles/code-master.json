@@ -1,0 +1,76 @@
+{
+  "node_id": "code-master",
+  "node_type": "node",
+  "email": "",
+  "is_reference": false,
+  "capabilities": {
+    "security": {
+      "tasks_completed": 0,
+      "tasks_successful": 0,
+      "avg_quality": 0.0,
+      "confidence": 0.0,
+      "tier": "beginner",
+      "lessons": []
+    },
+    "research": {
+      "tasks_completed": 0,
+      "tasks_successful": 0,
+      "avg_quality": 0.0,
+      "confidence": 0.0,
+      "tier": "beginner",
+      "lessons": []
+    },
+    "code": {
+      "tasks_completed": 27,
+      "tasks_successful": 27,
+      "avg_quality": 8.48,
+      "confidence": 0.95,
+      "tier": "master",
+      "lessons": [
+        "learned_code_0",
+        "learned_code_1",
+        "learned_code_2",
+        "learned_code_3",
+        "learned_code_4",
+        "task_complete",
+        "verified_output"
+      ]
+    },
+    "ops": {
+      "tasks_completed": 0,
+      "tasks_successful": 0,
+      "avg_quality": 0.0,
+      "confidence": 0.0,
+      "tier": "beginner",
+      "lessons": []
+    },
+    "creative": {
+      "tasks_completed": 0,
+      "tasks_successful": 0,
+      "avg_quality": 0.0,
+      "confidence": 0.0,
+      "tier": "beginner",
+      "lessons": []
+    },
+    "analysis": {
+      "tasks_completed": 0,
+      "tasks_successful": 0,
+      "avg_quality": 0.0,
+      "confidence": 0.0,
+      "tier": "beginner",
+      "lessons": []
+    },
+    "generic": {
+      "tasks_completed": 0,
+      "tasks_successful": 0,
+      "avg_quality": 0.0,
+      "confidence": 0.0,
+      "tier": "beginner",
+      "lessons": []
+    }
+  },
+  "overall_signal": 0.5,
+  "verified_count": 4,
+  "created_at": "2026-12-15T16:08:32.125767+00:00",
+  "updated_at": "2026-12-15T16:08:32.127932+00:00"
+}

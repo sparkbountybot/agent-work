@@ -1,1 +1,39 @@
-{}
+{
+  "success_by_type_domain": {
+    "generic:security": {
+      "total": 1,
+      "success": 1,
+      "rate": 1.0
+    },
+    "shell:security": {
+      "total": 2,
+      "success": 2,
+      "rate": 1.0
+    },
+    "python:code": {
+      "total": 2,
+      "success": 2,
+      "rate": 1.0
+    },
+    "shell:ops": {
+      "total": 2,
+      "success": 2,
+      "rate": 1.0
+    },
+    "python:research": {
+      "total": 2,
+      "success": 2,
+      "rate": 1.0
+    },
+    "python:security": {
+      "total": 1,
+      "success": 1,
+      "rate": 1.0
+    },
+    "python:creative": {
+      "total": 1,
+      "success": 1,
+      "rate": 1.0
+    }
+  }
+}

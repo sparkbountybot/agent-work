@@ -1,0 +1,74 @@
+{
+  "node_id": "ops-engineer",
+  "node_type": "node",
+  "email": "",
+  "is_reference": false,
+  "capabilities": {
+    "security": {
+      "tasks_completed": 0,
+      "tasks_successful": 0,
+      "avg_quality": 0.0,
+      "confidence": 0.0,
+      "tier": "beginner",
+      "lessons": []
+    },
+    "research": {
+      "tasks_completed": 0,
+      "tasks_successful": 0,
+      "avg_quality": 0.0,
+      "confidence": 0.0,
+      "tier": "beginner",
+      "lessons": []
+    },
+    "code": {
+      "tasks_completed": 0,
+      "tasks_successful": 0,
+      "avg_quality": 0.0,
+      "confidence": 0.0,
+      "tier": "beginner",
+      "lessons": []
+    },
+    "ops": {
+      "tasks_completed": 16,
+      "tasks_successful": 16,
+      "avg_quality": 7.41,
+      "confidence": 0.95,
+      "tier": "expert",
+      "lessons": [
+        "learned_ops_0",
+        "learned_ops_1",
+        "learned_ops_2",
+        "task_complete",
+        "verified_output"
+      ]
+    },
+    "creative": {
+      "tasks_completed": 0,
+      "tasks_successful": 0,
+      "avg_quality": 0.0,
+      "confidence": 0.0,
+      "tier": "beginner",
+      "lessons": []
+    },
+    "analysis": {
+      "tasks_completed": 0,
+      "tasks_successful": 0,
+      "avg_quality": 0.0,
+      "confidence": 0.0,
+      "tier": "beginner",
+      "lessons": []
+    },
+    "generic": {
+      "tasks_completed": 0,
+      "tasks_successful": 0,
+      "avg_quality": 0.0,
+      "confidence": 0.0,
+      "tier": "beginner",
+      "lessons": []
+    }
+  },
+  "overall_signal": 0.5,
+  "verified_count": 3,
+  "created_at": "2026-12-15T16:08:32.125739+00:00",
+  "updated_at": "2026-12-15T16:08:32.128633+00:00"
+}
