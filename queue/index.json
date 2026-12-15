@@ -12,12 +12,8 @@
       "timeout": 60,
       "min_signal": 0.0,
       "reward_signal": 0.1,
-      "status": "claimed",
-      "assigned_to": "test-machine",
+      "status": "available",
       "created_at": "2026-12-15T15:40:00Z",
-      "claimed_at": "2026-12-15T15:41:01.617326+00:00",
-      "completed_at": null,
-      "result_hash": null,
       "legacy_id": "TASK-task_hello-world---network-registra"
     },
     {
@@ -34,18 +30,125 @@
       "assigned_to": "openclaw-node",
       "created_by": "nexus-shield-core",
       "created_at": "2026-12-15T15:40:34.687962+00:00",
-      "claimed_at": "2026-12-15T15:42:49.175590+00:00",
       "completed_at": "2026-12-15T15:42:49.176427+00:00",
-      "result_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "notes": [],
-      "signature": "aca0dd0bd22f2478c9cd630521a32c9ea7d35969408e6ded59d2142de51b0711"
+      "result_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task_id": "fin-001-spy-scan",
+      "source": "orchestrator",
+      "task_type": "finance",
+      "title": "SPY Covered Call Scan",
+      "description": "Scan SPY for covered call opportunities with 2-5% OTM, 5-15 DTE",
+      "task_params": {
+        "action": "scan",
+        "symbol": "SPY",
+        "direction": "call",
+        "min_premium": 0.5,
+        "max_moneyness": 0.05,
+        "min_dte": 5,
+        "max_dte": 15
+      },
+      "priority": "medium",
+      "min_signal": 0.0,
+      "reward_signal": 0.3,
+      "status": "available",
+      "created_by": "orchestrator",
+      "created_at": "2026-12-15T16:00:00Z"
+    },
+    {
+      "task_id": "fin-002-gaq-scan",
+      "source": "orchestrator",
+      "task_type": "finance",
+      "title": "QAQ Cash-Secured Put Scan",
+      "description": "Scan QAQ for cash-secured put opportunities - high volatility tech ETF",
+      "task_params": {
+        "action": "scan",
+        "symbol": "QQQ",
+        "direction": "put",
+        "min_premium": 1.0,
+        "max_moneyness": 0.03,
+        "min_dte": 7,
+        "max_dte": 30
+      },
+      "priority": "medium",
+      "min_signal": 0.0,
+      "reward_signal": 0.3,
+      "status": "available",
+      "created_by": "orchestrator",
+      "created_at": "2026-12-15T16:00:00Z"
+    },
+    {
+      "task_id": "fin-003-mu-scan",
+      "source": "orchestrator",
+      "task_type": "finance",
+      "title": "MU (Micron) Volatility Scan",
+      "description": "Scan MU for covered calls and cash-secured puts. High DRAM cycle volatility makes MU ideal for premium selling. Look for 2-5% OTM strikes, 7-30 DTE.",
+      "task_params": {
+        "action": "scan",
+        "symbol": "MU",
+        "direction": "call",
+        "min_premium": 1.0,
+        "max_moneyness": 0.05,
+        "min_dte": 7,
+        "max_dte": 30
+      },
+      "priority": "medium",
+      "min_signal": 0.0,
+      "reward_signal": 0.3,
+      "status": "available",
+      "created_by": "orchestrator",
+      "created_at": "2026-12-15T16:30:00Z"
+    },
+    {
+      "task_id": "fin-004-mu-puts",
+      "source": "orchestrator",
+      "task_type": "finance",
+      "title": "MU (Micron) Cash-Secured Put Scan",
+      "description": "Scan MU for cash-secured put opportunities. DRAM maker with high beta (1.5-2.0) \u2014 good for premium collection when you want to accumulate shares at a discount.",
+      "task_params": {
+        "action": "scan",
+        "symbol": "MU",
+        "direction": "put",
+        "min_premium": 1.0,
+        "max_moneyness": 0.03,
+        "min_dte": 7,
+        "max_dte": 30
+      },
+      "priority": "medium",
+      "min_signal": 0.0,
+      "reward_signal": 0.3,
+      "status": "available",
+      "created_by": "orchestrator",
+      "created_at": "2026-12-15T16:30:00Z"
+    },
+    {
+      "task_id": "fin-005-ui-proxy",
+      "source": "orchestrator",
+      "task_type": "finance",
+      "title": "UI (Ubiquiti) Sector Proxy Scan",
+      "description": "UI has no options chain yet. Scan sector proxies (SOXX, SOXL, NETL) for covered calls. UI is wifi 7 networking \u2014 strong fundamentals but no options listed.",
+      "task_params": {
+        "action": "scan",
+        "symbol": "UI",
+        "direction": "call",
+        "min_premium": 0.5,
+        "max_moneyness": 0.05,
+        "min_dte": 5,
+        "max_dte": 30
+      },
+      "priority": "low",
+      "min_signal": 0.0,
+      "reward_signal": 0.2,
+      "status": "available",
+      "created_by": "orchestrator",
+      "created_at": "2026-12-15T16:35:00Z"
     }
   ],
   "stats": {
-    "total": 2,
-    "available": 1,
-    "claimed": 1,
-    "completed": 0,
+    "total": 7,
+    "available": 6,
+    "claimed": 0,
+    "completed": 1,
     "failed": 0
   }
 }

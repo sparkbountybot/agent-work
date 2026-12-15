@@ -235,17 +235,79 @@ def submit_result(task: dict, success: bool, output: str, error: str = "") -> di
 
 # --- Execution ---
 
+def execute_finance_task(task: dict) -> tuple:
+    """
+    Execute a finance task — options scanning, chain analysis, strategy generation.
+    Returns (success: bool, output: str, error: str).
+    """
+    task_id = task.get("task_id", "unknown")
+    params = task.get("params", {})
+    symbol = params.get("symbol", "SPY")
+    action = params.get("action", "scan")
+    direction = params.get("direction", "call")
+    min_prem = params.get("min_premium", 0.50)
+    max_money = params.get("max_moneyness", 0.05)
+    min_dte = params.get("min_dte", 5)
+    max_dte = params.get("max_dte", 30)
+
+    logger.info(f"Executing finance task {task_id}: {action} {symbol}")
+
+    script_dir = Path(__file__).parent / "options_executor.py"
+
+    if not script_dir.exists():
+        logger.error(f"Options executor not found at {script_dir}")
+        return False, "", "options_executor.py not found"
+
+    try:
+        cmd = [
+            "python3", str(script_dir), "--action", action, "-s", symbol,
+            "-d", direction, "--min-premium", str(min_prem),
+            "--max-moneyness", str(max_money), "--min-dte", str(min_dte),
+            "--max-dte", str(max_dte)
+        ]
+
+        result = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=120,
+            env={**os.environ, "PYTHONPATH": str(Path(__file__).parent.parent)},
+        )
+
+        output = result.stdout
+        error = result.stderr
+        success = result.returncode == 0
+
+        logger.info(f"Finance task {task_id} result: {'OK' if success else 'FAIL'}")
+        return success, output, error
+
+    except subprocess.TimeoutExpired:
+        logger.error(f"Finance task {task_id} timed out")
+        return False, "", "Task timed out after 120s"
+    except Exception as e:
+        logger.error(f"Finance task {task_id} error: {e}")
+        import traceback
+        tb = traceback.format_exc()
+        logger.error(tb)
+        return False, "", str(e)
+
+
 def execute_task(task: dict) -> tuple:
     """
     Execute a task. Returns (success: bool, output: str, error: str).
-    Supports 'python' and 'shell' task types.
+    Supports 'python', 'shell', 'finance', and 'generic' task types.
     """
     task_id = task.get("task_id", "unknown")
     task_type = task.get("task_type", "generic")
+
+    logger.info(f"Executing task {task_id} ({task_type})")
+
+    # Finance tasks get special handling
+    if task_type == "finance":
+        return execute_finance_task(task)
+
     command = task.get("command", "")
     timeout = CONFIG.get("openclaw", {}).get("execution", {}).get("task_timeout_seconds", 1800)
-
-    logger.info(f"Executing task {task_id} ({task_type}): {command[:100]}...")
 
     try:
         if task_type == "python":
@@ -272,7 +334,6 @@ def execute_task(task: dict) -> tuple:
             success = result.returncode == 0
 
         else:
-            # Generic: try to execute as-is
             result = subprocess.run(
                 command,
                 shell=True,
@@ -361,7 +422,7 @@ def main():
                                 update_signal("openclaw-node", new_signal, verified)
 
                         tasks_processed += 1
-                        logger.info(f"Task {task.get('task_id')}: {'completed' if tasks_processed % 2 == 0 or 'completed' in str(locals()) else 'processed'} (total: {tasks_processed})")
+                        logger.info(f"Task {task.get('task_id')}: processed (total: {tasks_processed})")
 
                 except Exception as e:
                     logger.error(f"Error processing task {task.get('task_id')}: {e}")

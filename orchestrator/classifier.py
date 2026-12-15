@@ -21,6 +21,7 @@ class TaskDomain(Enum):
     OPS = "ops"
     CREATIVE = "creative"
     ANALYSIS = "analysis"
+    FINANCE = "finance"
     GENERIC = "generic"
 
 
@@ -108,6 +109,13 @@ class TaskClassifier:
             "analyze", "data", "metrics", "report", "dashboard",
             "spreadsheet", "csv", "json", "statistics", "trend",
             "benchmark", "comparison", "assessment",
+        ],
+        TaskDomain.FINANCE: [
+            "option", "premium", "covered call", "cash-secured put",
+            "call", "put", "strike", "dte", "delta", "theta", "gamma",
+            "vega", "iv", "implied volatility", "scrap", "premium",
+            "trading", "trader", "alpaca", "paper account", "portfolio",
+            "position", "roi", "pnl", "financial", "market",
         ],
     }
 
@@ -256,6 +264,10 @@ class TaskClassifier:
             TaskDomain.ANALYSIS: [
                 "data_analysis", "statistics", "visualization",
                 "reporting",
+            ],
+            TaskDomain.FINANCE: [
+                "options_trading", "market_analysis", "risk_management",
+                "portfolio_management", "api_trading",
             ],
         }
         
