@@ -1,0 +1,19 @@
+[
+  {
+    "task_id": "sec-001",
+    "node_id": "test-node-alpha",
+    "domain": "security",
+    "task_type": "generic",
+    "command": "",
+    "success": true,
+    "quality_score": 8.0,
+    "time_estimate": "medium",
+    "time_actual": "medium",
+    "lessons": [
+      "Good reconnaissance process",
+      "Used correct template sets"
+    ],
+    "errors": [],
+    "timestamp": "2026-12-15T15:58:34.320965+00:00"
+  }
+]

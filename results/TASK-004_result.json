@@ -1,0 +1,12 @@
+{
+  "task_id": "TASK-004",
+  "status": "completed",
+  "summary": "IBM VDP scan complete. 8 domains checked. 0 vulnerabilities found.",
+  "output": "",
+  "errors": [],
+  "next_steps": [
+    "Draft report for open redirect",
+    "Try next vulnerability class"
+  ],
+  "timestamp": "2026-12-14T15:30:31.347937"
+}
