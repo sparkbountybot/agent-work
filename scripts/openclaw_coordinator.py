@@ -123,6 +123,10 @@ def compute_hash(content: str) -> str:
     return hashlib.sha256(content.encode()).hexdigest()
 
 
+def now_iso():
+    return datetime.now(timezone.utc).isoformat()
+
+
 def get_current_signal(machine_id: str) -> float:
     """Get current reputation signal for this machine."""
     state_file = WORKSPACE / ".openclaw" / "state.json"
@@ -164,7 +168,7 @@ def get_current_tier(machine_id: str) -> str:
 # --- Queue Operations ---
 
 def poll_queue() -> list:
-    """Pull available tasks from the queue."""
+    """Pull available tasks from the queue, including reviewable ones."""
     if not QUEUE_INDEX.exists():
         logger.info("No queue index found — creating empty one")
         save_json(QUEUE_INDEX, {
@@ -179,10 +183,21 @@ def poll_queue() -> list:
     signal = get_current_signal("this-node")
     max_tasks = 5  # Default max pull limit
 
-    available = [
-        t for t in index.get("tasks", [])
-        if t.get("status") == "available" and t.get("min_signal", 0) <= signal
-    ]
+    # Pull BOTH available tasks AND review_pending bounty tasks
+    available = []
+    for t in index.get("tasks", []):
+        status = t.get("status", "")
+        
+        # Include available tasks if signal requirement is met
+        if status == "available" and t.get("min_signal", 0) <= signal:
+            available.append(t)
+        
+        # Include review_pending bounty tasks for other nodes to review
+        elif status == "review_pending" and t.get("task_type") == "bounty":
+            available.append(t)
+        elif status == "revision_needed" and t.get("min_signal", 0) <= signal:
+            # Also pull tasks that need revision
+            available.append(t)
 
     # Sort by priority
     priority_order = {"critical": 0, "high": 1, "medium": 2, "low": 3}
@@ -215,6 +230,137 @@ def _release_lock() -> None:
         LOCK_FILE.unlink(missing_ok=True)
     except:
         pass
+
+
+def _find_task_in_queue(task_id: str) -> tuple:
+    """Find a task in the queue and return (index, task_entry)."""
+    if not QUEUE_INDEX.exists():
+        return -1, None
+    
+    index = load_json(QUEUE_INDEX)
+    for i, entry in enumerate(index["tasks"]):
+        if entry.get("task_id") == task_id or entry.get("legacy_id") == task_id:
+            return i, (index, entry)
+    return -1, None
+
+
+def _save_queue(index: dict) -> None:
+    """Save the queue atomically."""
+    atomic_save_json(QUEUE_INDEX, index)
+
+
+def claim_review(task: dict) -> bool:
+    """Claim a review_pending task for review."""
+    if not QUEUE_INDEX.exists():
+        return False
+
+    index = load_json(QUEUE_INDEX)
+    machine_id = "openclaw-node"
+
+    for task_entry in index["tasks"]:
+        if task_entry.get("task_id") == task.get("task_id") or task_entry.get("legacy_id") == task.get("task_id"):
+            if task_entry["status"] != "review_pending":
+                logger.warning(f"Task {task.get('task_id')} is {task_entry['status']}, cannot review")
+                return False
+
+            task_entry["status"] = "under_review"
+            task_entry["reviewer"] = machine_id
+            task_entry["review_claimed_at"] = datetime.now(timezone.utc).isoformat()
+            _save_queue(index)
+            logger.info(f"Review claimed: {task_entry.get('task_id')} by {machine_id}")
+            return True
+
+    logger.warning(f"Review task {task.get('task_id')} not found in queue")
+    return False
+
+
+def submit_review(task: dict, approved: bool, notes: str, score: float = 0.0) -> bool:
+    """Submit a peer review for a bounty task.
+    
+    If approved: task goes to 'completed'
+    If not approved: task goes to 'revision_needed'
+    """
+    if not QUEUE_INDEX.exists():
+        return False
+
+    index = load_json(QUEUE_INDEX)
+    machine_id = "openclaw-node"
+
+    for task_entry in index["tasks"]:
+        if task_entry.get("task_id") == task.get("task_id") or task_entry.get("legacy_id") == task.get("task_id"):
+            if task_entry["status"] != "under_review":
+                logger.warning(f"Task {task.get('task_id')} is {task_entry['status']}, not under review")
+                return False
+
+            now = datetime.now(timezone.utc).isoformat()
+            
+            if approved:
+                # APPROVED — mark as completed
+                task_entry["status"] = "completed"
+                task_entry["review_score"] = score
+                task_entry["review_approved_by"] = machine_id
+                task_entry["review_approved_at"] = now
+                task_entry["review_notes"] = notes
+                logger.info(f"Review APPROVED: {task_entry.get('task_id')} (score: {score})")
+            else:
+                # NOT APPROVED — back to revision_needed with feedback
+                task_entry["status"] = "revision_needed"
+                task_entry["review_score"] = score
+                task_entry["review_rejected_by"] = machine_id
+                task_entry["review_rejected_at"] = now
+                task_entry["review_notes"] = notes
+                # Add warning to feedback channel
+                _add_feedback(
+                    f"Task {task_entry.get('task_id')} rejected: {notes}",
+                    machine_id,
+                    priority="high",
+                    related_task=task_entry.get("task_id", ""),
+                )
+                logger.warning(f"Review REJECTED: {task_entry.get('task_id')} (score: {score})")
+
+            _save_queue(index)
+            return True
+
+    logger.warning(f"Review task {task.get('task_id')} not found in queue")
+    return False
+
+
+def _add_feedback(message: str, sender: str, priority: str = "medium", related_task: str = "") -> None:
+    """Add an item to the feedback channel."""
+    try:
+        import tempfile
+        feedback_file = REPO_ROOT / "feedback.json"
+        
+        if feedback_file.exists():
+            with open(feedback_file) as f:
+                feedback_data = json.load(f)
+        else:
+            feedback_data = {"version": "1.0", "feedback": []}
+
+        import hashlib
+        feedback_key = f"{sender}:{message[:50]}"
+        fb_id = f"fb-{hashlib.md5(feedback_key.encode()).hexdigest()[:12]}"
+        
+        feedback_data["feedback"].append({
+            "id": fb_id,
+            "type": "warning",
+            "message": message,
+            "sender": sender,
+            "priority": priority,
+            "related_task": related_task,
+            "resolved": False,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "tags": ["peer-review"],
+        })
+
+        feedback_data["updated"] = datetime.now(timezone.utc).isoformat()
+        fd, tmp = tempfile.mkstemp(dir=str(feedback_file.parent), suffix='.tmp')
+        with os.fdopen(fd, 'w') as f:
+            json.dump(feedback_data, f, indent=2)
+        os.rename(tmp, str(feedback_file))
+        
+    except Exception as e:
+        logger.error(f"Failed to add feedback: {e}")
 
 
 def claim_task(task: dict) -> bool:
@@ -254,20 +400,40 @@ def claim_task(task: dict) -> bool:
 
 
 def submit_result(task: dict, success: bool, output: str, error: str = "") -> dict:
-    """Submit a result back to the queue using atomic write."""
+    """Submit a result back to the queue using atomic write.
+    
+    For bounty tasks: if successful, goes to 'review_pending' for peer review.
+    For non-bounty tasks: goes directly to 'completed' or 'failed'.
+    """
     if not QUEUE_INDEX.exists():
         return {}
 
     index = load_json(QUEUE_INDEX)
     result_hash = compute_hash(output)
-    status = "completed" if success else "failed"
-
+    
     for task_entry in index["tasks"]:
         if task_entry.get("task_id") == task.get("task_id") or task_entry.get("legacy_id") == task.get("task_id"):
-            task_entry["status"] = status
-            task_entry["completed_at"] = datetime.now(timezone.utc).isoformat()
-            task_entry["result_hash"] = result_hash
-            task_entry["updated_at"] = datetime.now(timezone.utc).isoformat()
+            task_type = task_entry.get("task_type", "")
+            
+            if success:
+                if task_type == "bounty":
+                    # BOUNTY: go to review_pending for peer review
+                    task_entry["status"] = "review_pending"
+                    task_entry["result_ready"] = now_iso()
+                    task_entry["result_hash"] = result_hash
+                    logger.info(f"Result submitted for REVIEW: {task_entry.get('task_id')}")
+                else:
+                    # NON-BOUNTY: mark completed directly
+                    task_entry["status"] = "completed"
+                    task_entry["completed_at"] = now_iso()
+                    task_entry["result_hash"] = result_hash
+                    logger.info(f"Submitted: {task_entry.get('task_id')} -> completed (hash: {result_hash[:16]}...)")
+            else:
+                task_entry["status"] = "failed"
+                task_entry["completed_at"] = now_iso()
+                task_entry["error"] = error
+                logger.error(f"Submitted: {task_entry.get('task_id')} -> failed (error: {error[:50]}...)")
+            
             break
 
     # Atomic write
@@ -278,19 +444,19 @@ def submit_result(task: dict, success: bool, output: str, error: str = "") -> di
     result_data = {
         "task_id": task.get("task_id"),
         "legacy_id": task.get("legacy_id"),
-        "status": status,
+        "status": "review_pending" if (success and task.get("task_type") == "bounty") else ("completed" if success else "failed"),
         "success": success,
-        "summary": "Task completed successfully" if success else f"Task failed: {error}",
+        "summary": "Task completed successfully — awaiting peer review" if (success and task.get("task_type") == "bounty") else ("Task completed successfully" if success else f"Task failed: {error}"),
         "output": output,
         "errors": [error] if error else [],
         "result_hash": result_hash,
-        "completed_at": datetime.now(timezone.utc).isoformat(),
+        "completed_at": now_iso(),
     }
 
     result_file = RESULTS_DIR / f"{task.get('task_id', 'unknown')}_result.json"
     save_json(result_file, result_data)
 
-    logger.info(f"Submitted: {task.get('task_id')} -> {status} (hash: {result_hash[:16]}...)")
+    logger.info(f"Result file saved: {result_file.name}")
     return result_data
 
 
@@ -515,6 +681,233 @@ def execute_task(task: dict) -> tuple:
         return False, "", str(e)
 
 
+# --- Peer Review ---
+
+def perform_peer_review(task: dict) -> tuple:
+    """Perform peer review on a bounty submission.
+    
+    Reads the submitted result, checks acceptance criteria,
+    and submits review decision to queue.
+    
+    Returns (success, output, error) where:
+    - success=True means review approved, task completed
+    - success=False means review rejected, task sent back for revision
+    """
+    task_id = task.get("task_id", "unknown")
+    task_type = task.get("task_type", "bounty")
+    task_subtype = task.get("task_subtype", "")
+    
+    logger.info(f"Performing peer review for: {task_id} (type: {task_type}/{task_subtype})")
+    
+    try:
+        # 1. Read the submitted result
+        result_file = RESULTS_DIR / f"{task_id}_result.json"
+        if not result_file.exists():
+            logger.error(f"No result file found for {task_id}")
+            # Submit review rejection
+            submit_review(task, False, "No result file found", score=0.0)
+            return False, "No result file", "Result file missing"
+        
+        with open(result_file) as f:
+            result_data = json.load(f)
+        
+        # 2. Check acceptance criteria based on bounty type
+        approved = False
+        score = 0.0
+        notes_parts = []
+        
+        if task_subtype == "vdp":
+            # VDP check: needs proof of scan + findings or explicit "no vulns"
+            approved = _check_vdp_bounty(result_data)
+            notes_parts.append("VDP: basic scan criteria")
+            
+        elif task_subtype == "audit":
+            # Audit check: needs analysis report with findings
+            approved = _check_audit_bounty(result_data)
+            notes_parts.append("Audit: analysis criteria")
+            
+        elif task_subtype == "pentest":
+            # Pentest check: needs exploit chain + proof
+            approved = _check_pentest_bounty(result_data)
+            notes_parts.append("Pentest: exploitation criteria")
+            
+        elif task_subtype == "program_hunt":
+            # Program hunt: needs program list + scope analysis
+            approved = _check_program_hunt_bounty(result_data)
+            notes_parts.append("Program hunt: bounty program criteria")
+            
+        elif task_subtype == "blockchain":
+            # Blockchain: needs smart contract analysis
+            approved = _check_blockchain_bounty(result_data)
+            notes_parts.append("Blockchain: smart contract criteria")
+            
+        elif task_subtype == "cloudscan":
+            # Cloud: needs config scan + misconfiguration findings
+            approved = _check_cloudscan_bounty(result_data)
+            notes_parts.append("Cloud scan: config criteria")
+            
+        elif task_subtype == "advisory":
+            # Advisory: needs CVE/Advisory database scan
+            approved = _check_advisory_bounty(result_data)
+            notes_parts.append("Advisory: CVE database criteria")
+            
+        elif task_subtype == "saas":
+            # SaaS: needs API/auth vulnerability scan
+            approved = _check_saas_bounty(result_data)
+            notes_parts.append("SaaS: API auth criteria")
+            
+        else:
+            # Default: check output length + no errors
+            output = result_data.get("output", "")
+            if len(output) > 100 and not result_data.get("errors"):
+                approved = True
+                score = 50.0
+                notes_parts.append(f"Default: {len(output)} chars output")
+            else:
+                approved = False
+                notes_parts.append("Default: insufficient output")
+        
+        # 3. Check for critical missing items (the TT mistake prevention)
+        output = result_data.get("output", "")
+        
+        # Check if tests were included
+        if "test" in output.lower() or "test" in result_data.get("summary", "").lower():
+            score += 20
+            notes_parts.append("✓ Tests referenced")
+        else:
+            score -= 10
+            notes_parts.append("✗ No tests found — risk of missing acceptance criteria")
+        
+        # Check if benchmarks were included
+        if "benchmark" in output.lower() or "performance" in output.lower():
+            score += 10
+            notes_parts.append("✓ Benchmarks included")
+        
+        # Check if CI was run
+        if "ci" in output.lower() or "pipeline" in output.lower() or "github" in output.lower():
+            score += 10
+            notes_parts.append("✓ CI/pipeline referenced")
+        
+        # Check for code fix
+        if "fix" in output.lower() or "patch" in output.lower() or "resolve" in output.lower():
+            score += 10
+            notes_parts.append("✓ Fix/patch included")
+        
+        # Cap score at 100
+        score = max(0, min(100, score))
+        
+        # 4. Apply decision
+        if approved and score >= 40:
+            submit_review(task, True, f"Approved — {', '.join(notes_parts)}", score=score)
+            logger.info(f"Peer review APPROVED: {task_id} (score: {score})")
+            return True, f"Review approved (score: {score})", ""
+        else:
+            submit_review(task, False, f"Rejected — {', '.join(notes_parts)} (score: {score})", score=score)
+            logger.warning(f"Peer review REJECTED: {task_id} (score: {score})")
+            return False, f"Review rejected (score: {score})", "Peer review failed"
+            
+    except Exception as e:
+        logger.error(f"Peer review error for {task_id}: {e}")
+        import traceback
+        tb = traceback.format_exc()
+        logger.error(tb)
+        submit_review(task, False, f"Review error: {str(e)}", score=0.0)
+        return False, f"Review error: {e}", str(e)
+
+
+def _check_vdp_bounty(result_data: dict) -> bool:
+    """Check VDP bounty criteria: scan + findings/verification."""
+    output = result_data.get("output", "")
+    summary = result_data.get("summary", "").lower()
+    
+    # Must have scan output
+    if len(output) < 50:
+        return False
+    
+    # Must mention scanning, vulnerability, or finding (or explicit "no vulns")
+    check_terms = ["scan", "vuln", "find", "detect", "recon", "vdp", 
+                   "no vulnerability", "no vulns", "nothing found", "clean"]
+    
+    return any(term in output.lower() or term in summary for term in check_terms)
+
+
+def _check_audit_bounty(result_data: dict) -> bool:
+    """Check audit bounty criteria: analysis + findings."""
+    output = result_data.get("output", "")
+    summary = result_data.get("summary", "").lower()
+    
+    check_terms = ["audit", "analysis", "find", "scan", "security",
+                   "recommend", "vuln", "vulnerability", "risk", "weakness"]
+    
+    return len(output) > 100 and any(term in output.lower() or term in summary for term in check_terms)
+
+
+def _check_pentest_bounty(result_data: dict) -> bool:
+    """Check pentest bounty criteria: exploit + proof."""
+    output = result_data.get("output", "")
+    summary = result_data.get("summary", "").lower()
+    
+    check_terms = ["exploit", "poc", "proof", "vuln", "vulnerability", 
+                   "exploit chain", "access", "bypass", "auth", "permission"]
+    
+    return len(output) > 100 and any(term in output.lower() or term in summary for term in check_terms)
+
+
+def _check_program_hunt_bounty(result_data: dict) -> bool:
+    """Check program hunt criteria: program list + scope."""
+    output = result_data.get("output", "")
+    summary = result_data.get("summary", "").lower()
+    
+    check_terms = ["program", "bounty", "hackerone", "scope", "reward",
+                   "huntr", "bugcrowd", "platform", "program list", "list"]
+    
+    return len(output) > 100 and any(term in output.lower() or term in summary for term in check_terms)
+
+
+def _check_blockchain_bounty(result_data: dict) -> bool:
+    """Check blockchain bounty criteria: contract analysis."""
+    output = result_data.get("output", "")
+    summary = result_data.get("summary", "").lower()
+    
+    check_terms = ["contract", "sol", "solidity", "smart", "deFi", "blockchain",
+                   "eth", "web3", "token", "vuln", "audit", "reentrancy"]
+    
+    return len(output) > 50 and any(term in output.lower() or term in summary for term in check_terms)
+
+
+def _check_cloudscan_bounty(result_data: dict) -> bool:
+    """Check cloud scan criteria: config + misconfiguration."""
+    output = result_data.get("output", "")
+    summary = result_data.get("summary", "").lower()
+    
+    check_terms = ["cloud", "aws", "azure", "gcp", "misconfig", "config",
+                   "s3", "bucket", "iam", "policy", "security", "cloud"]
+    
+    return len(output) > 50 and any(term in output.lower() or term in summary for term in check_terms)
+
+
+def _check_advisory_bounty(result_data: dict) -> bool:
+    """Check advisory bounty criteria: CVE/database scan."""
+    output = result_data.get("output", "")
+    summary = result_data.get("summary", "").lower()
+    
+    check_terms = ["cve", "advisory", "database", "github advisory", "ghsa",
+                   "vuln", "vulnerability", "scan", "known", "exploit"]
+    
+    return len(output) > 50 and any(term in output.lower() or term in summary for term in check_terms)
+
+
+def _check_saas_bounty(result_data: dict) -> bool:
+    """Check SaaS bounty criteria: API/auth vulnerability scan."""
+    output = result_data.get("output", "")
+    summary = result_data.get("summary", "").lower()
+    
+    check_terms = ["api", "auth", "saaS", "endpoint", "token", "jwt",
+                   "oauth", "authorization", "vuln", "vulnerability", "scan"]
+    
+    return len(output) > 50 and any(term in output.lower() or term in summary for term in check_terms)
+
+
 # --- Main Loop ---
 
 def main():
@@ -562,32 +955,59 @@ def main():
                 # 2. Process available tasks (up to max_concurrent)
                 for task in available[:max_concurrent]:
                     try:
-                        # Claim the task
-                        if claim_task(task):
-                            # Execute
-                            success, output, error = execute_task(task)
+                        task_status = task.get("status", "")
+                        
+                        # Route based on task status
+                        if task_status in ("review_pending", "revision_needed"):
+                            # REVIEW TASK: another node needs to review this
+                            if task_status == "review_pending":
+                                logger.info(f"Review task available: {task.get('task_id')}")
+                            else:
+                                logger.info(f"Revision needed: {task.get('task_id')}")
+                            
+                            if task_status == "review_pending":
+                                # Claim for review
+                                if claim_review(task):
+                                    # For review: node reads the result and submits review
+                                    success, output, error = perform_peer_review(task)
+                                    tasks_processed += 1
+                                    logger.info(f"Review task {task.get('task_id')}: processed (total: {tasks_processed})")
+                            else:
+                                # revision_needed: claim and re-execute
+                                if claim_task(task):
+                                    success, output, error = execute_task(task)
+                                    submit_result(task, success, output, error)
+                                    if success:
+                                        tasks_processed += 1
+                                        logger.info(f"Revision task {task.get('task_id')}: fixed (total: {tasks_processed})")
 
-                            # Submit result
-                            submit_result(task, success, output, error)
+                        elif task_status == "available":
+                            # EXECUTE: claim and run normally
+                            if claim_task(task):
+                                # Execute
+                                success, output, error = execute_task(task)
 
-                            # Update reputation based on success
-                            if success:
-                                old_signal = get_current_signal("openclaw-node")
-                                state_file = WORKSPACE / ".openclaw" / "state.json"
-                                if state_file.exists():
-                                    state = load_json(state_file)
-                                    verified = state.get("reputation", {}).get("verified_count", 0) + 1
-                                    # Calculate new signal
-                                    if verified >= 10:
-                                        new_signal = 1.0
-                                    elif verified >= 3:
-                                        new_signal = 0.5
-                                    else:
-                                        new_signal = 0.0
-                                    update_signal("openclaw-node", new_signal, verified)
+                                # Submit result
+                                submit_result(task, success, output, error)
 
-                            tasks_processed += 1
-                            logger.info(f"Task {task.get('task_id')}: processed (total: {tasks_processed})")
+                                # Update reputation based on success
+                                if success:
+                                    old_signal = get_current_signal("openclaw-node")
+                                    state_file = WORKSPACE / ".openclaw" / "state.json"
+                                    if state_file.exists():
+                                        state = load_json(state_file)
+                                        verified = state.get("reputation", {}).get("verified_count", 0) + 1
+                                        # Calculate new signal
+                                        if verified >= 10:
+                                            new_signal = 1.0
+                                        elif verified >= 3:
+                                            new_signal = 0.5
+                                        else:
+                                            new_signal = 0.0
+                                        update_signal("openclaw-node", new_signal, verified)
+
+                                tasks_processed += 1
+                                logger.info(f"Task {task.get('task_id')}: processed (total: {tasks_processed})")
 
                     except Exception as e:
                         logger.error(f"Error processing task {task.get('task_id')}: {e}")
