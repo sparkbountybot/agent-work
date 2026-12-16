@@ -16,10 +16,15 @@ import subprocess
 import sys
 import os
 import time
+import tempfile
 import logging
 from pathlib import Path
 from datetime import datetime, timezone
 from typing import Optional, Dict, List
+
+# --- Lock file for single-instance protection ---
+LOCK_DIR = Path(__file__).parent.parent / ".openclaw"
+LOCK_FILE = LOCK_DIR / "coordinator.lock"
 
 # --- Configuration ---
 
@@ -85,12 +90,30 @@ logger = logging.getLogger("openclaw-coordinator")
 
 # --- Helpers ---
 
+def atomic_save_json(path: Path, data: dict) -> None:
+    """Write JSON atomically: temp file then rename (safe across instances)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=str(path.parent), suffix='.tmp')
+    try:
+        with os.fdopen(fd, 'w') as f:
+            json.dump(data, f, indent=2)
+        os.chmod(tmp, 0o644)
+        os.rename(tmp, str(path))  # atomic on same filesystem
+    except:
+        try:
+            os.unlink(tmp)
+        except:
+            pass
+        raise
+
+
 def load_json(path: Path) -> dict:
     with open(path) as f:
         return json.load(f)
 
 
 def save_json(path: Path, data: dict) -> None:
+    """Deprecated — use atomic_save_json for queue/index.json."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w") as f:
         json.dump(data, f, indent=2)
@@ -169,33 +192,69 @@ def poll_queue() -> list:
     return available[:max_tasks]
 
 
+def _acquire_lock() -> bool:
+    """Acquire a file lock. Returns True if successful, False if already held."""
+    try:
+        LOCK_DIR.mkdir(parents=True, exist_ok=True)
+        LOCK_FILE.parent.mkdir(parents=True, exist_ok=True)
+        fd = os.open(str(LOCK_FILE), os.O_CREAT | os.O_RDWR)
+        # Try non-blocking exclusive lock
+        import fcntl
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        os.write(fd, str(os.getpid()).encode())
+        return True
+    except (OSError, IOError):
+        return False
+
+
+def _release_lock() -> None:
+    """Release the file lock."""
+    try:
+        import fcntl
+        fcntl.flock(int(LOCK_FILE), fcntl.LOCK_UN)
+        LOCK_FILE.unlink(missing_ok=True)
+    except:
+        pass
+
+
 def claim_task(task: dict) -> bool:
-    """Claim a task for this node."""
+    """Claim a task with atomic read-modify-write.
+    Reads queue, finds first available task, claims it, writes back atomically.
+    Returns True if task was claimed, False if nothing available.
+    """
     if not QUEUE_INDEX.exists():
         return False
 
     index = load_json(QUEUE_INDEX)
     machine_id = "openclaw-node"
 
+    # Find first available task
+    claimed = None
     for task_entry in index["tasks"]:
         if task_entry.get("task_id") == task.get("task_id") or task_entry.get("legacy_id") == task.get("task_id"):
             if task_entry["status"] != "available":
                 logger.warning(f"Task {task.get('task_id')} is {task_entry['status']}, cannot claim")
                 return False
+            claimed = task_entry
+            break
 
-            task_entry["status"] = "claimed"
-            task_entry["assigned_to"] = machine_id
-            task_entry["claimed_at"] = datetime.now(timezone.utc).isoformat()
-            save_json(QUEUE_INDEX, index)
-            logger.info(f"Claimed: {task_entry.get('task_id')}")
-            return True
+    if not claimed:
+        logger.warning(f"Task {task.get('task_id')} not found in queue")
+        return False
 
-    logger.warning(f"Task {task.get('task_id')} not found in queue")
-    return False
+    claimed["status"] = "claimed"
+    claimed["assigned_to"] = machine_id
+    claimed["claimed_at"] = datetime.now(timezone.utc).isoformat()
+    claimed["updated_at"] = datetime.now(timezone.utc).isoformat()
+
+    # Use atomic write so other instances can't see a torn write
+    atomic_save_json(QUEUE_INDEX, index)
+    logger.info(f"Claimed: {claimed.get('task_id')}")
+    return True
 
 
 def submit_result(task: dict, success: bool, output: str, error: str = "") -> dict:
-    """Submit a result back to the queue."""
+    """Submit a result back to the queue using atomic write."""
     if not QUEUE_INDEX.exists():
         return {}
 
@@ -208,9 +267,11 @@ def submit_result(task: dict, success: bool, output: str, error: str = "") -> di
             task_entry["status"] = status
             task_entry["completed_at"] = datetime.now(timezone.utc).isoformat()
             task_entry["result_hash"] = result_hash
+            task_entry["updated_at"] = datetime.now(timezone.utc).isoformat()
             break
 
-    save_json(QUEUE_INDEX, index)
+    # Atomic write
+    atomic_save_json(QUEUE_INDEX, index)
 
     # Save local result
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -445,86 +506,95 @@ def execute_task(task: dict) -> tuple:
 
 def main():
     """Main coordinator loop."""
-    logger.info("=" * 60)
-    logger.info("OpenClaw Task Coordinator Starting")
-    logger.info(f"Machine ID: openclaw-node")
-    logger.info(f"Network: {CONFIG.get('nexus', {}).get('network_id', 'unknown')}")
-    logger.info(f"Signal: {get_current_signal('openclaw-node')}")
-    logger.info(f"Tier: {get_current_tier('openclaw-node')}")
-    logger.info("=" * 60)
-
-    # Ensure dirs
-    QUEUE_INDEX.parent.mkdir(parents=True, exist_ok=True)
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    TASKS_DIR.mkdir(parents=True, exist_ok=True)
-
-    # Initialize queue if not exists
-    if not QUEUE_INDEX.exists():
-        save_json(QUEUE_INDEX, {
-            "version": "1.0",
-            "updated": datetime.now(timezone.utc).isoformat(),
-            "tasks": [],
-            "stats": {"total": 0, "available": 0, "claimed": 0, "completed": 0, "failed": 0},
-        })
-        logger.info("Created initial queue index")
-
-    interval = CONFIG.get("openclaw", {}).get("polling", {}).get("interval_seconds", 300)
-    max_concurrent = CONFIG.get("openclaw", {}).get("polling", {}).get("max_concurrent_tasks", 3)
-    tasks_processed = 0
+    # Acquire exclusive lock — prevents overlapping instances
+    if not _acquire_lock():
+        logger.warning("Another coordinator instance is already running — exiting")
+        sys.exit(0)
 
     try:
-        while True:
-            logger.info(f"Polling for tasks (interval: {interval}s, processed: {tasks_processed})")
+        logger.info("=" * 60)
+        logger.info("OpenClaw Task Coordinator Starting")
+        logger.info(f"Machine ID: openclaw-node")
+        logger.info(f"Network: {CONFIG.get('nexus', {}).get('network_id', 'unknown')}")
+        logger.info(f"Signal: {get_current_signal('openclaw-node')}")
+        logger.info(f"Tier: {get_current_tier('openclaw-node')}")
+        logger.info("=" * 60)
 
-            # 1. Poll queue
-            available = poll_queue()
+        # Ensure dirs
+        QUEUE_INDEX.parent.mkdir(parents=True, exist_ok=True)
+        RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+        TASKS_DIR.mkdir(parents=True, exist_ok=True)
 
-            # 2. Process available tasks (up to max_concurrent)
-            for task in available[:max_concurrent]:
-                try:
-                    # Claim the task
-                    if claim_task(task):
-                        # Execute
-                        success, output, error = execute_task(task)
+        # Initialize queue if not exists
+        if not QUEUE_INDEX.exists():
+            atomic_save_json(QUEUE_INDEX, {
+                "version": "1.0",
+                "updated": datetime.now(timezone.utc).isoformat(),
+                "tasks": [],
+                "stats": {"total": 0, "available": 0, "claimed": 0, "completed": 0, "failed": 0},
+            })
+            logger.info("Created initial queue index")
 
-                        # Submit result
-                        submit_result(task, success, output, error)
+        interval = CONFIG.get("openclaw", {}).get("polling", {}).get("interval_seconds", 300)
+        max_concurrent = CONFIG.get("openclaw", {}).get("polling", {}).get("max_concurrent_tasks", 3)
+        tasks_processed = 0
 
-                        # Update reputation based on success
-                        if success:
-                            old_signal = get_current_signal("openclaw-node")
-                            state_file = WORKSPACE / ".openclaw" / "state.json"
-                            if state_file.exists():
-                                state = load_json(state_file)
-                                verified = state.get("reputation", {}).get("verified_count", 0) + 1
-                                # Calculate new signal
-                                if verified >= 10:
-                                    new_signal = 1.0
-                                elif verified >= 3:
-                                    new_signal = 0.5
-                                else:
-                                    new_signal = 0.0
-                                update_signal("openclaw-node", new_signal, verified)
+        try:
+            while True:
+                logger.info(f"Polling for tasks (interval: {interval}s, processed: {tasks_processed})")
 
-                        tasks_processed += 1
-                        logger.info(f"Task {task.get('task_id')}: processed (total: {tasks_processed})")
+                # 1. Poll queue
+                available = poll_queue()
 
-                except Exception as e:
-                    logger.error(f"Error processing task {task.get('task_id')}: {e}")
-                    import traceback
-                    logger.error(traceback.format_exc())
+                # 2. Process available tasks (up to max_concurrent)
+                for task in available[:max_concurrent]:
+                    try:
+                        # Claim the task
+                        if claim_task(task):
+                            # Execute
+                            success, output, error = execute_task(task)
 
-            # 3. Wait for next poll
-            logger.info(f"Sleeping {interval}s until next poll...")
-            time.sleep(interval)
+                            # Submit result
+                            submit_result(task, success, output, error)
 
-    except KeyboardInterrupt:
-        logger.info("Coordinator stopped by user")
-    except Exception as e:
-        logger.error(f"Coordinator error: {e}")
-        import traceback
-        logger.error(traceback.format_exc())
-        sys.exit(1)
+                            # Update reputation based on success
+                            if success:
+                                old_signal = get_current_signal("openclaw-node")
+                                state_file = WORKSPACE / ".openclaw" / "state.json"
+                                if state_file.exists():
+                                    state = load_json(state_file)
+                                    verified = state.get("reputation", {}).get("verified_count", 0) + 1
+                                    # Calculate new signal
+                                    if verified >= 10:
+                                        new_signal = 1.0
+                                    elif verified >= 3:
+                                        new_signal = 0.5
+                                    else:
+                                        new_signal = 0.0
+                                    update_signal("openclaw-node", new_signal, verified)
+
+                            tasks_processed += 1
+                            logger.info(f"Task {task.get('task_id')}: processed (total: {tasks_processed})")
+
+                    except Exception as e:
+                        logger.error(f"Error processing task {task.get('task_id')}: {e}")
+                        import traceback
+                        logger.error(traceback.format_exc())
+
+                # 3. Wait for next poll
+                logger.info(f"Sleeping {interval}s until next poll...")
+                time.sleep(interval)
+
+        except KeyboardInterrupt:
+            logger.info("Coordinator stopped by user")
+        except Exception as e:
+            logger.error(f"Coordinator error: {e}")
+            import traceback
+            logger.error(traceback.format_exc())
+            sys.exit(1)
+
+    finally:
+        _release_lock()
 
 
 if __name__ == "__main__":
