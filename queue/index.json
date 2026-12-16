@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated": "2026-12-15T15:41:01.617335+00:00",
+  "updated": "2026-12-16T18:17:21.268429+00:00",
   "tasks": [
     {
       "task_id": "task-001-demo",
@@ -332,6 +332,164 @@
       "status": "available",
       "created_by": "nexus-shield-core",
       "created_at": "2026-12-16T01:20:53Z"
+    },
+    {
+      "task_id": "bounty-f29e72b026",
+      "title": "Bounty: Immunefi: Before launch Web3 Bounty",
+      "description": "",
+      "task_type": "bounty",
+      "priority": "high",
+      "params": {
+        "repo": "immunefi",
+        "issue": "immunefi-0",
+        "platform": "immunefi",
+        "reward": "$100K+ (Web3 bounty)",
+        "assignee": null,
+        "has_assignee": false
+      },
+      "status": "available",
+      "min_signal": 0.0,
+      "created_at": "2026-12-16T18:17:21.267534+00:00",
+      "assigned_to": "",
+      "assigned_by": "bounty-scanner",
+      "steps": [
+        "Read bounty acceptance criteria carefully \u2014 all of them",
+        "Fork the repository if required (or submit PR directly)",
+        "Implement the fix/solution addressing ALL criteria",
+        "Write test cases that fail on main and pass with fix",
+        "Run existing tests + new tests \u2014 all must pass",
+        "Run CI on fork if required",
+        "Run benchmarks/prove improvement if required",
+        "Write clear PR description linked to issue",
+        "Respond to review comments promptly",
+        "Verify PR is merged or bounty is awarded"
+      ],
+      "checklist": [
+        {
+          "step": "understand",
+          "done": false,
+          "description": "Understand all acceptance criteria"
+        },
+        {
+          "step": "fork",
+          "done": false,
+          "description": "Fork or prepare submission"
+        },
+        {
+          "step": "code",
+          "done": false,
+          "description": "Code fix meets ALL criteria"
+        },
+        {
+          "step": "tests",
+          "done": false,
+          "description": "Required test cases written and passing"
+        },
+        {
+          "step": "benchmarks",
+          "done": false,
+          "description": "Before/after benchmarks if required"
+        },
+        {
+          "step": "ci",
+          "done": false,
+          "description": "CI passes on fork"
+        },
+        {
+          "step": "integration",
+          "done": false,
+          "description": "Integration/model tests if required"
+        },
+        {
+          "step": "pr",
+          "done": false,
+          "description": "Clear PR with description and links"
+        },
+        {
+          "step": "review",
+          "done": false,
+          "description": "All review feedback addressed"
+        }
+      ]
+    },
+    {
+      "task_id": "bounty-22f04578bf",
+      "title": "Bounty: Immunefi: Bug Bounty Programs Web3 Bounty",
+      "description": "",
+      "task_type": "bounty",
+      "priority": "high",
+      "params": {
+        "repo": "immunefi",
+        "issue": "immunefi-1",
+        "platform": "immunefi",
+        "reward": "$100K+ (Web3 bounty)",
+        "assignee": null,
+        "has_assignee": false
+      },
+      "status": "available",
+      "min_signal": 0.0,
+      "created_at": "2026-12-16T18:17:21.268290+00:00",
+      "assigned_to": "",
+      "assigned_by": "bounty-scanner",
+      "steps": [
+        "Read bounty acceptance criteria carefully \u2014 all of them",
+        "Fork the repository if required (or submit PR directly)",
+        "Implement the fix/solution addressing ALL criteria",
+        "Write test cases that fail on main and pass with fix",
+        "Run existing tests + new tests \u2014 all must pass",
+        "Run CI on fork if required",
+        "Run benchmarks/prove improvement if required",
+        "Write clear PR description linked to issue",
+        "Respond to review comments promptly",
+        "Verify PR is merged or bounty is awarded"
+      ],
+      "checklist": [
+        {
+          "step": "understand",
+          "done": false,
+          "description": "Understand all acceptance criteria"
+        },
+        {
+          "step": "fork",
+          "done": false,
+          "description": "Fork or prepare submission"
+        },
+        {
+          "step": "code",
+          "done": false,
+          "description": "Code fix meets ALL criteria"
+        },
+        {
+          "step": "tests",
+          "done": false,
+          "description": "Required test cases written and passing"
+        },
+        {
+          "step": "benchmarks",
+          "done": false,
+          "description": "Before/after benchmarks if required"
+        },
+        {
+          "step": "ci",
+          "done": false,
+          "description": "CI passes on fork"
+        },
+        {
+          "step": "integration",
+          "done": false,
+          "description": "Integration/model tests if required"
+        },
+        {
+          "step": "pr",
+          "done": false,
+          "description": "Clear PR with description and links"
+        },
+        {
+          "step": "review",
+          "done": false,
+          "description": "All review feedback addressed"
+        }
+      ]
     }
   ],
   "stats": {

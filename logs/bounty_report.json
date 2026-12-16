@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-16T18:17:21.277858+00:00",
+  "scan_time_seconds": 7.36,
+  "repos_scanned": 21,
+  "new_bounties_found": 2,
+  "queue_stats": {
+    "scan_time": 7.36,
+    "repos_scanned": 21,
+    "bounty_available": 2,
+    "bounty_claimed": 0,
+    "bounty_completed": 0,
+    "bounty_failed": 0
+  },
+  "new_bounties": [
+    {
+      "repo": "immunefi",
+      "issue": "immunefi-0",
+      "title": "Immunefi: Before launch Web3 Bounty",
+      "reward": "$100K+ (Web3 bounty)",
+      "assignee": null,
+      "comments": 0
+    },
+    {
+      "repo": "immunefi",
+      "issue": "immunefi-1",
+      "title": "Immunefi: Bug Bounty Programs Web3 Bounty",
+      "reward": "$100K+ (Web3 bounty)",
+      "assignee": null,
+      "comments": 0
+    }
+  ],
+  "summary": {
+    "total_reward": 0,
+    "unclaimed": 2,
+    "with_assignee": 0
+  }
+}
