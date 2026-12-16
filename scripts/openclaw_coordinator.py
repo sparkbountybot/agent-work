@@ -307,8 +307,21 @@ def execute_finance_task(task: dict) -> tuple:
     symbol = params.get("symbol", "")
     action = params.get("action", "scan")
     direction = params.get("direction", "")
+    
+    # Bounty tasks may store their action type in task_subtype or task_type
+    task_subtype = task.get("task_subtype", "")
+    task_type = task.get("task_type", "")
+    
+    # Determine if this is a bounty action — check all possible fields
+    bounty_actions = {"vdp", "audit", "pentest", "program_hunt", "api_security",
+                      "cloudscan", "advisory", "blockchain", "saas"}
+    
+    is_bounty = (task_type == "bounty" or task_subtype.lower() in bounty_actions 
+                 or direction.lower() in bounty_actions)
+    # Use task_subtype as the bounty action if available, otherwise direction
+    bounty_action = task_subtype.lower() if task_subtype.lower() in bounty_actions else direction.lower()
 
-    logger.info(f"Executing finance/bounty task {task_id}: action={action} target={symbol} direction={direction}")
+    logger.info(f"Executing finance/bounty task {task_id}: action={action} type={task_type} subtype={task_subtype} is_bounty={is_bounty}")
 
     scripts_dir = Path(__file__).parent
     options_script = scripts_dir / "options_executor.py"
@@ -319,7 +332,7 @@ def execute_finance_task(task: dict) -> tuple:
     bounty_actions = {"vdp", "audit", "pentest", "program_hunt", "api_security",
                       "cloudscan", "advisory", "blockchain", "saas"}
 
-    if direction in bounty_actions:
+    if is_bounty:
         # Use bounty executor
         if not bounty_script.exists():
             logger.error(f"Bounty executor not found at {bounty_script}")
@@ -328,8 +341,8 @@ def execute_finance_task(task: dict) -> tuple:
         try:
             cmd = [
                 "python3", str(bounty_script),
-                "--action", direction,
-                "--target", symbol or params.get("notes", ""),
+                "--action", bounty_action if bounty_action else "vdp",
+                "--target", symbol or params.get("notes", "") or "",
                 "--compact",
             ]
 
@@ -345,7 +358,7 @@ def execute_finance_task(task: dict) -> tuple:
             error = result.stderr
             success = result.returncode == 0
 
-            logger.info(f"Bounty task {task_id} ({direction}) result: {'OK' if success else 'FAIL'}")
+            logger.info(f"Bounty task {task_id} ({bounty_action}) result: {'OK' if success else 'FAIL'}")
             return success, output, error
 
         except subprocess.TimeoutExpired:
