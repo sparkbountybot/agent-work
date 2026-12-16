@@ -142,11 +142,201 @@
       "status": "available",
       "created_by": "orchestrator",
       "created_at": "2026-12-15T16:35:00Z"
+    },
+    {
+      "task_id": "bounty-001-cisa",
+      "source": "nexus-shield",
+      "task_type": "finance",
+      "title": "CISA Known Exploited Vulnerabilities Scan",
+      "description": "Scan all companies listed in CISA KEV catalog for exposed vulnerabilities using open-source tools",
+      "task_params": {
+        "action": "scan",
+        "symbol": "CISA",
+        "direction": "vdp",
+        "notes": "Check CISA KEV catalog, prioritize recent additions"
+      },
+      "priority": "critical",
+      "min_signal": 0.0,
+      "reward_signal": 0.5,
+      "status": "available",
+      "created_by": "nexus-shield-core",
+      "created_at": "2026-12-16T01:20:53Z"
+    },
+    {
+      "task_id": "bounty-002-sparkbountybot",
+      "source": "nexus-shield",
+      "task_type": "finance",
+      "title": "SparkBountyBot Repo Security Audit",
+      "description": "Audit all repos under sparkbountybot org for: exposed secrets, hardcoded keys, .env files in history, outdated dependencies, open ports exposed",
+      "task_params": {
+        "action": "scan",
+        "symbol": "SPARKBOUNTYBOT",
+        "direction": "audit",
+        "notes": "Check: secrets, keys, .env, outdated deps, open ports, API keys, tokens"
+      },
+      "priority": "high",
+      "min_signal": 0.0,
+      "reward_signal": 0.4,
+      "status": "available",
+      "created_by": "nexus-shield-core",
+      "created_at": "2026-12-16T01:20:53Z"
+    },
+    {
+      "task_id": "bounty-003-nexuswebsite",
+      "source": "nexus-shield",
+      "task_type": "finance",
+      "title": "NexusShield Website Pentest",
+      "description": "Full security audit of NexusShield website: XSS, SQLi, auth bypass, header checks, CSP, HSTS, rate limiting, path traversal",
+      "task_params": {
+        "action": "scan",
+        "symbol": "NEXUSSHIELD",
+        "direction": "pentest",
+        "notes": "Full OWASP Top 10, headers, auth, rate limiting, CSP"
+      },
+      "priority": "high",
+      "min_signal": 0.0,
+      "reward_signal": 0.4,
+      "status": "available",
+      "created_by": "nexus-shield-core",
+      "created_at": "2026-12-16T01:20:53Z"
+    },
+    {
+      "task_id": "bounty-004-huntr",
+      "source": "nexus-shield",
+      "task_type": "finance",
+      "title": "Huntr Platform \u2014 New Bug Bounty Programs",
+      "description": "Monitor Huntr.io for new bounty programs, especially with high payouts ($1000+). Identify programs without many active researchers.",
+      "task_params": {
+        "action": "scan",
+        "symbol": "HUNTR",
+        "direction": "program_hunt",
+        "notes": "Find new programs, high payout, low competition"
+      },
+      "priority": "medium",
+      "min_signal": 0.0,
+      "reward_signal": 0.3,
+      "status": "available",
+      "created_by": "nexus-shield-core",
+      "created_at": "2026-12-16T01:20:53Z"
+    },
+    {
+      "task_id": "bounty-005-hackerone",
+      "source": "nexus-shield",
+      "task_type": "finance",
+      "title": "HackerOne \u2014 New & Active Programs",
+      "description": "Scan HackerOne for new programs launched in last 30 days, programs with open scopes, and programs with payouts above $2000",
+      "task_params": {
+        "action": "scan",
+        "symbol": "HACKERONE",
+        "direction": "program_hunt",
+        "notes": "New programs, open scopes, payouts > $2000"
+      },
+      "priority": "medium",
+      "min_signal": 0.0,
+      "reward_signal": 0.3,
+      "status": "available",
+      "created_by": "nexus-shield-core",
+      "created_at": "2026-12-16T01:20:53Z"
+    },
+    {
+      "task_id": "bounty-006-github-advisory",
+      "source": "nexus-shield",
+      "task_type": "finance",
+      "title": "GitHub Advisory Database \u2014 Exploitability Check",
+      "description": "Monitor GitHub Advisory DB for new CVEs with high exploitability. Cross-reference with our target companies to see if they're affected.",
+      "task_params": {
+        "action": "scan",
+        "symbol": "GITHUB",
+        "direction": "advisory_monitor",
+        "notes": "New CVEs, high exploitability, cross-ref with target companies"
+      },
+      "priority": "medium",
+      "min_signal": 0.0,
+      "reward_signal": 0.3,
+      "status": "available",
+      "created_by": "nexus-shield-core",
+      "created_at": "2026-12-16T01:20:53Z"
+    },
+    {
+      "task_id": "bounty-007-cloudscan",
+      "source": "nexus-shield",
+      "task_type": "finance",
+      "title": "Cloud Provider Security \u2014 Public Misconfiguration Scanner",
+      "description": "Scan publicly exposed AWS S3 buckets, Azure Blob Storage, GCP Cloud Storage for misconfigurations that could be reported via VDPs.",
+      "task_params": {
+        "action": "scan",
+        "symbol": "CLOUD",
+        "direction": "misconfig_scan",
+        "notes": "AWS S3, Azure Blob, GCP Storage misconfigs"
+      },
+      "priority": "medium",
+      "min_signal": 0.0,
+      "reward_signal": 0.3,
+      "status": "available",
+      "created_by": "nexus-shield-core",
+      "created_at": "2026-12-16T01:20:53Z"
+    },
+    {
+      "task_id": "bounty-008-ai-llm",
+      "source": "nexus-shield",
+      "task_type": "finance",
+      "title": "AI Model Provider \u2014 LLM/API Security Audit",
+      "description": "Audit OpenAI, Anthropic, Mistral APIs for: prompt injection vulnerabilities, rate limit bypasses, token leak patterns, authentication flaws.",
+      "task_params": {
+        "action": "scan",
+        "symbol": "AI_PROVIDERS",
+        "direction": "api_security",
+        "notes": "OpenAI/Anthropic/Mistral - prompt injection, auth, rate limits, tokens"
+      },
+      "priority": "high",
+      "min_signal": 0.0,
+      "reward_signal": 0.4,
+      "status": "available",
+      "created_by": "nexus-shield-core",
+      "created_at": "2026-12-16T01:20:53Z"
+    },
+    {
+      "task_id": "bounty-009-defi",
+      "source": "nexus-shield",
+      "task_type": "finance",
+      "title": "DeFi Protocol \u2014 Smart Contract & API Bounty Programs",
+      "description": "Monitor Immunefi, Hacken, Code4rena for new DeFi bounty programs. Focus on protocols with high TVL and recent code changes.",
+      "task_params": {
+        "action": "scan",
+        "symbol": "DEFI",
+        "direction": "blockchain_bounty",
+        "notes": "Immunefi/Hacken/Code4rena \u2014 high TVL, recent changes"
+      },
+      "priority": "medium",
+      "min_signal": 0.0,
+      "reward_signal": 0.3,
+      "status": "available",
+      "created_by": "nexus-shield-core",
+      "created_at": "2026-12-16T01:20:53Z"
+    },
+    {
+      "task_id": "bounty-010-saas",
+      "source": "nexus-shield",
+      "task_type": "finance",
+      "title": "Popular SaaS \u2014 API & Auth Vulnerability Hunt",
+      "description": "Target popular SaaS products (Notion, Slack, Discord, GitHub, GitLab) for auth bypass, API abuse, and integration vulnerabilities.",
+      "task_params": {
+        "action": "scan",
+        "symbol": "SAAS",
+        "direction": "api_abuse",
+        "notes": "Notion/Slack/Discord/GitHub/GitLab \u2014 auth, API abuse"
+      },
+      "priority": "high",
+      "min_signal": 0.0,
+      "reward_signal": 0.4,
+      "status": "available",
+      "created_by": "nexus-shield-core",
+      "created_at": "2026-12-16T01:20:53Z"
     }
   ],
   "stats": {
-    "total": 7,
-    "available": 6,
+    "total": 17,
+    "available": 16,
     "claimed": 0,
     "completed": 1,
     "failed": 0

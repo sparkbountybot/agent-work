@@ -237,59 +237,144 @@ def submit_result(task: dict, success: bool, output: str, error: str = "") -> di
 
 def execute_finance_task(task: dict) -> tuple:
     """
-    Execute a finance task — options scanning, chain analysis, strategy generation.
+    Execute a finance/bounty task — options scanning, chain analysis, strategy generation,
+    bounty hunting, security scanning.
     Returns (success: bool, output: str, error: str).
     """
     task_id = task.get("task_id", "unknown")
     params = task.get("params", {})
-    symbol = params.get("symbol", "SPY")
+    symbol = params.get("symbol", "")
     action = params.get("action", "scan")
-    direction = params.get("direction", "call")
-    min_prem = params.get("min_premium", 0.50)
-    max_money = params.get("max_moneyness", 0.05)
-    min_dte = params.get("min_dte", 5)
-    max_dte = params.get("max_dte", 30)
+    direction = params.get("direction", "")
 
-    logger.info(f"Executing finance task {task_id}: {action} {symbol}")
+    logger.info(f"Executing finance/bounty task {task_id}: action={action} target={symbol} direction={direction}")
 
-    script_dir = Path(__file__).parent / "options_executor.py"
+    scripts_dir = Path(__file__).parent
+    options_script = scripts_dir / "options_executor.py"
+    bounty_script = scripts_dir / "bounty_executor.py"
 
-    if not script_dir.exists():
-        logger.error(f"Options executor not found at {script_dir}")
-        return False, "", "options_executor.py not found"
+    # Determine which executor to use based on action type
+    finance_actions = {"scan", "trade", "monitor", "account", "positions"}
+    bounty_actions = {"vdp", "audit", "pentest", "program_hunt", "api_security",
+                      "cloudscan", "advisory", "blockchain", "saas"}
 
-    try:
-        cmd = [
-            "python3", str(script_dir), "--action", action, "-s", symbol,
-            "-d", direction, "--min-premium", str(min_prem),
-            "--max-moneyness", str(max_money), "--min-dte", str(min_dte),
-            "--max-dte", str(max_dte)
-        ]
+    if direction in bounty_actions:
+        # Use bounty executor
+        if not bounty_script.exists():
+            logger.error(f"Bounty executor not found at {bounty_script}")
+            return False, "", "bounty_executor.py not found"
 
-        result = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True,
-            timeout=120,
-            env={**os.environ, "PYTHONPATH": str(Path(__file__).parent.parent)},
-        )
+        try:
+            cmd = [
+                "python3", str(bounty_script),
+                "--action", direction,
+                "--target", symbol or params.get("notes", ""),
+                "--compact",
+            ]
 
-        output = result.stdout
-        error = result.stderr
-        success = result.returncode == 0
+            result = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                timeout=180,
+                env={**os.environ, "PYTHONPATH": str(Path(__file__).parent.parent)},
+            )
 
-        logger.info(f"Finance task {task_id} result: {'OK' if success else 'FAIL'}")
-        return success, output, error
+            output = result.stdout
+            error = result.stderr
+            success = result.returncode == 0
 
-    except subprocess.TimeoutExpired:
-        logger.error(f"Finance task {task_id} timed out")
-        return False, "", "Task timed out after 120s"
-    except Exception as e:
-        logger.error(f"Finance task {task_id} error: {e}")
-        import traceback
-        tb = traceback.format_exc()
-        logger.error(tb)
-        return False, "", str(e)
+            logger.info(f"Bounty task {task_id} ({direction}) result: {'OK' if success else 'FAIL'}")
+            return success, output, error
+
+        except subprocess.TimeoutExpired:
+            logger.error(f"Bounty task {task_id} timed out")
+            return False, "", "Task timed out after 180s"
+        except Exception as e:
+            logger.error(f"Bounty task {task_id} error: {e}")
+            import traceback
+            tb = traceback.format_exc()
+            logger.error(tb)
+            return False, "", str(e)
+
+    elif direction in finance_actions or action in finance_actions:
+        # Use options executor
+        if not options_script.exists():
+            logger.error(f"Options executor not found at {options_script}")
+            return False, "", "options_executor.py not found"
+
+        try:
+            cmd = [
+                "python3", str(options_script),
+                "--action", action, "-s", symbol if symbol else "SPY",
+                "-d", direction if direction else "call",
+                "--min-premium", str(params.get("min_premium", 0.50)),
+                "--max-moneyness", str(params.get("max_moneyness", 0.05)),
+                "--min-dte", str(params.get("min_dte", 5)),
+                "--max-dte", str(params.get("max_dte", 30)),
+            ]
+
+            result = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                timeout=120,
+                env={**os.environ, "PYTHONPATH": str(Path(__file__).parent.parent)},
+            )
+
+            output = result.stdout
+            error = result.stderr
+            success = result.returncode == 0
+
+            logger.info(f"Finance task {task_id} ({action}) result: {'OK' if success else 'FAIL'}")
+            return success, output, error
+
+        except subprocess.TimeoutExpired:
+            logger.error(f"Finance task {task_id} timed out")
+            return False, "", "Task timed out after 120s"
+        except Exception as e:
+            logger.error(f"Finance task {task_id} error: {e}")
+            import traceback
+            tb = traceback.format_exc()
+            logger.error(tb)
+            return False, "", str(e)
+
+    else:
+        # Default: try options executor with direction as action
+        if not options_script.exists():
+            logger.error(f"Options executor not found at {options_script}")
+            return False, "", "options_executor.py not found"
+
+        try:
+            cmd = [
+                "python3", str(options_script),
+                "--action", direction, "-s", symbol if symbol else "SPY",
+            ]
+
+            result = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                timeout=120,
+                env={**os.environ, "PYTHONPATH": str(Path(__file__).parent.parent)},
+            )
+
+            output = result.stdout
+            error = result.stderr
+            success = result.returncode == 0
+
+            logger.info(f"Default finance task {task_id} result: {'OK' if success else 'FAIL'}")
+            return success, output, error
+
+        except subprocess.TimeoutExpired:
+            logger.error(f"Finance task {task_id} timed out")
+            return False, "", "Task timed out after 120s"
+        except Exception as e:
+            logger.error(f"Finance task {task_id} error: {e}")
+            import traceback
+            tb = traceback.format_exc()
+            logger.error(tb)
+            return False, "", str(e)
 
 
 def execute_task(task: dict) -> tuple:
