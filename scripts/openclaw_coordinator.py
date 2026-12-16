@@ -249,6 +249,32 @@ def _save_queue(index: dict) -> None:
     atomic_save_json(QUEUE_INDEX, index)
 
 
+def _sync_to_git(task_id: str = "") -> bool:
+    """Push queue changes to git so other nodes see updates."""
+    try:
+        import subprocess
+        subprocess.run(
+            ["git", "-C", str(WORKSPACE), "add", "-A"],
+            capture_output=True, text=True, timeout=30
+        )
+        msg = f"Sync: {task_id}" if task_id else "Sync: queue update"
+        subprocess.run(
+            ["git", "-C", str(WORKSPACE), "commit", "-m", msg, "--allow-empty"],
+            capture_output=True, text=True, timeout=30
+        )
+        subprocess.run(
+            ["git", "-C", str(WORKSPACE), "push"],
+            capture_output=True, text=True, timeout=30
+        )
+        logger.info(f"Pushed queue changes to git")
+        return True
+    except subprocess.TimeoutExpired:
+        logger.warning("Git sync timed out")
+    except Exception as e:
+        logger.warning(f"Git sync failed: {e}")
+    return False
+
+
 def claim_review(task: dict) -> bool:
     """Claim a review_pending task for review."""
     if not QUEUE_INDEX.exists():
@@ -455,6 +481,14 @@ def submit_result(task: dict, success: bool, output: str, error: str = "") -> di
 
     result_file = RESULTS_DIR / f"{task.get('task_id', 'unknown')}_result.json"
     save_json(result_file, result_data)
+
+    # Push to git so other nodes see the change
+    if success and task.get("task_type") == "bounty":
+        logger.info(f"Queuing git push for peer review sync...")
+        _sync_to_git(task.get("task_id", ""))
+    elif not success:
+        logger.info(f"Queuing git push for failure sync...")
+        _sync_to_git(task.get("task_id", ""))
 
     logger.info(f"Result file saved: {result_file.name}")
     return result_data
@@ -948,6 +982,15 @@ def main():
         try:
             while True:
                 logger.info(f"Polling for tasks (interval: {interval}s, processed: {tasks_processed})")
+
+                # 0. Pull latest queue state from git so all nodes see each other's claims
+                try:
+                    subprocess.run(
+                        ["git", "-C", str(WORKSPACE), "pull", "--rebase"],
+                        capture_output=True, text=True, timeout=30
+                    )
+                except:
+                    pass
 
                 # 1. Poll queue
                 available = poll_queue()
