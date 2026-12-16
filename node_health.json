@@ -1,0 +1,28 @@
+{
+  "node_id": "openclaw-node",
+  "version": "1.0",
+  "timestamp": "2026-12-16T17:56:42.464078+00:00",
+  "status": {
+    "coordinator_running": false,
+    "lock_acquired": false,
+    "uptime_estimate": "active"
+  },
+  "queue": {
+    "total": 17,
+    "open": 0,
+    "claimed": 0,
+    "completed": 1,
+    "failed": 0
+  },
+  "reputation": {
+    "signal": 0.0,
+    "verified": 0,
+    "tier": "established"
+  },
+  "recent_tasks": [],
+  "checks": {
+    "queue_readable": true,
+    "state_readable": false,
+    "lock_file": false
+  }
+}
