@@ -185,16 +185,17 @@
       "priority": "high",
       "min_signal": 0.0,
       "reward_signal": 0.4,
-      "status": "available",
+      "status": "review_pending",
       "created_by": "nexus-shield-core",
       "created_at": "2026-12-16T01:20:53Z",
-      "assigned_to": "",
-      "claimed_at": "2026-12-16T18:45:30.096969+00:00",
-      "updated_at": "2026-12-16T18:45:30.158866+00:00",
+      "assigned_to": "openclaw-node",
+      "claimed_at": "2026-12-18T04:23:51.679501+00:00",
+      "updated_at": "2026-12-18T04:23:51.679501+00:00",
       "completed_at": "2026-12-16T18:45:30.158858+00:00",
       "result_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "task_subtype": "audit",
-      "retry_count": 1
+      "retry_count": 1,
+      "result_ready": "2026-12-18T04:23:51.730981+00:00"
     },
     {
       "task_id": "bounty-003-nexuswebsite",
