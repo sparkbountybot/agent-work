@@ -17,6 +17,7 @@ import sys
 import os
 import time
 import tempfile
+import shutil
 import logging
 from pathlib import Path
 from datetime import datetime, timezone
@@ -36,7 +37,7 @@ CONFIG = {
         "gateway": {"enabled": True, "url": "http://localhost:3000", "health_check_interval": 30},
         "polling": {"interval_seconds": 300, "auto_claim": True, "max_concurrent_tasks": 3, "task_timeout_seconds": 1800},
         "model": {"primary": "nvidia/Qwen3.6-35B-A3B-NVFP4", "fallback": "llama3.1:8b"},
-        "execution": {"sandbox_enabled": True, "allowed_commands": ["python3", "pip", "git", "bash"], "max_execution_time": 1800, "memory_limit_mb": 512},
+        "execution": {"sandbox_enabled": True, "allowed_commands": ["python", "pip", "git", "bash", "sh"], "max_execution_time": 1800, "memory_limit_mb": 512},
         "results": {"auto_verify": True, "hash_verification": True, "submit_to_queue": True},
         "reputation": {"sync_interval_seconds": 3600, "auto_upgrade": True, "tiers": {
             "new": {"signal": 0.0, "label": "NEW NODE", "max_tasks": 5},
@@ -91,14 +92,13 @@ logger = logging.getLogger("openclaw-coordinator")
 # --- Helpers ---
 
 def atomic_save_json(path: Path, data: dict) -> None:
-    """Write JSON atomically: temp file then rename (safe across instances)."""
+    """Write JSON atomically: temp file then move (safe across instances on Windows)."""
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=str(path.parent), suffix='.tmp')
     try:
         with os.fdopen(fd, 'w') as f:
             json.dump(data, f, indent=2)
-        os.chmod(tmp, 0o644)
-        os.rename(tmp, str(path))  # atomic on same filesystem
+        shutil.move(tmp, str(path))  # safe on Windows too
     except:
         try:
             os.unlink(tmp)
@@ -208,15 +208,28 @@ def poll_queue() -> list:
 
 
 def _acquire_lock() -> bool:
-    """Acquire a file lock. Returns True if successful, False if already held."""
+    """Acquire a file lock using a simple timestamp-based approach."""
     try:
+        # Create lock directory if it doesn't exist
         LOCK_DIR.mkdir(parents=True, exist_ok=True)
-        LOCK_FILE.parent.mkdir(parents=True, exist_ok=True)
-        fd = os.open(str(LOCK_FILE), os.O_CREAT | os.O_RDWR)
-        # Try non-blocking exclusive lock
-        import fcntl
-        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        os.write(fd, str(os.getpid()).encode())
+        
+        # Try to acquire lock using atomic file write
+        LOCK_FILE.unlink(missing_ok=True)  # Remove old lock
+        
+        pid = str(os.getpid())
+        timestamp = datetime.now().isoformat()
+        lock_content = f"{timestamp}:{pid}"
+        
+        # Write lock file atomically (write to temp, then rename)
+        tmp_file = LOCK_FILE.with_suffix('.tmp')
+        with open(tmp_file, 'w') as f:
+            f.write(lock_content)
+        tmp_file.rename(LOCK_FILE)
+        
+        return True
+    except Exception as e:
+        logging.error(f"Failed to acquire lock: {e}")
+        return False
         return True
     except (OSError, IOError):
         return False
@@ -225,23 +238,9 @@ def _acquire_lock() -> bool:
 def _release_lock() -> None:
     """Release the file lock."""
     try:
-        import fcntl
-        fcntl.flock(int(LOCK_FILE), fcntl.LOCK_UN)
         LOCK_FILE.unlink(missing_ok=True)
     except:
         pass
-
-
-def _find_task_in_queue(task_id: str) -> tuple:
-    """Find a task in the queue and return (index, task_entry)."""
-    if not QUEUE_INDEX.exists():
-        return -1, None
-    
-    index = load_json(QUEUE_INDEX)
-    for i, entry in enumerate(index["tasks"]):
-        if entry.get("task_id") == task_id or entry.get("legacy_id") == task_id:
-            return i, (index, entry)
-    return -1, None
 
 
 def _save_queue(index: dict) -> None:

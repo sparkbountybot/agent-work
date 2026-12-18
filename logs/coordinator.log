@@ -31,3 +31,244 @@
 2026-12-16 18:45:30,224 [INFO] Submitted: bounty-003-nexuswebsite -> failed (hash: e3b0c44298fc1c14...)
 2026-12-16 18:45:30,224 [INFO] Task bounty-003-nexuswebsite: processed (total: 3)
 2026-12-16 18:45:30,224 [INFO] Sleeping 300s until next poll...
+2026-12-17 21:52:51,844 [INFO] ============================================================
+2026-12-17 21:52:51,845 [INFO] OpenClaw Task Coordinator Starting
+2026-12-17 21:52:51,845 [INFO] Machine ID: openclaw-node
+2026-12-17 21:52:51,847 [INFO] Network: nexus-shield-main
+2026-12-17 21:52:51,847 [INFO] Signal: 0.0
+2026-12-17 21:52:51,847 [INFO] Tier: NEW NODE
+2026-12-17 21:52:51,847 [INFO] ============================================================
+2026-12-17 21:52:51,849 [INFO] Polling for tasks (interval: 300s, processed: 0)
+2026-12-17 21:52:51,960 [INFO] Polled queue: 19 available tasks (signal: 0.0)
+2026-12-17 21:52:51,967 [ERROR] Error processing task bounty-001-cisa: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmpvj9bc072.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+2026-12-17 21:52:51,967 [ERROR] Traceback (most recent call last):
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 1028, in main
+    if claim_task(task):
+       ^^^^^^^^^^^^^^^^
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 422, in claim_task
+    atomic_save_json(QUEUE_INDEX, index)
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 101, in atomic_save_json
+    os.rename(tmp, str(path))  # atomic on same filesystem
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+FileExistsError: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmpvj9bc072.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+
+2026-12-17 21:52:51,976 [ERROR] Error processing task bounty-002-sparkbountybot: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmpjbg77c7j.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+2026-12-17 21:52:51,976 [ERROR] Traceback (most recent call last):
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 1028, in main
+    if claim_task(task):
+       ^^^^^^^^^^^^^^^^
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 422, in claim_task
+    atomic_save_json(QUEUE_INDEX, index)
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 101, in atomic_save_json
+    os.rename(tmp, str(path))  # atomic on same filesystem
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+FileExistsError: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmpjbg77c7j.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+
+2026-12-17 21:52:51,988 [ERROR] Error processing task bounty-003-nexuswebsite: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmpfo0rhsio.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+2026-12-17 21:52:51,988 [ERROR] Traceback (most recent call last):
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 1028, in main
+    if claim_task(task):
+       ^^^^^^^^^^^^^^^^
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 422, in claim_task
+    atomic_save_json(QUEUE_INDEX, index)
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 101, in atomic_save_json
+    os.rename(tmp, str(path))  # atomic on same filesystem
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+FileExistsError: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmpfo0rhsio.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+
+2026-12-17 21:52:51,988 [INFO] Sleeping 300s until next poll...
+2026-12-17 21:57:51,988 [INFO] Polling for tasks (interval: 300s, processed: 0)
+2026-12-17 21:57:52,077 [INFO] Polled queue: 19 available tasks (signal: 0.0)
+2026-12-17 21:57:52,077 [ERROR] Error processing task bounty-001-cisa: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmp5zyeqzlm.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+2026-12-17 21:57:52,077 [ERROR] Traceback (most recent call last):
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 1028, in main
+    if claim_task(task):
+       ^^^^^^^^^^^^^^^^
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 422, in claim_task
+    atomic_save_json(QUEUE_INDEX, index)
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 101, in atomic_save_json
+    os.rename(tmp, str(path))  # atomic on same filesystem
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+FileExistsError: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmp5zyeqzlm.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+
+2026-12-17 21:57:52,093 [ERROR] Error processing task bounty-002-sparkbountybot: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmp1wbpym9b.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+2026-12-17 21:57:52,093 [ERROR] Traceback (most recent call last):
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 1028, in main
+    if claim_task(task):
+       ^^^^^^^^^^^^^^^^
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 422, in claim_task
+    atomic_save_json(QUEUE_INDEX, index)
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 101, in atomic_save_json
+    os.rename(tmp, str(path))  # atomic on same filesystem
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+FileExistsError: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmp1wbpym9b.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+
+2026-12-17 21:57:52,100 [ERROR] Error processing task bounty-003-nexuswebsite: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmpzieuam04.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+2026-12-17 21:57:52,108 [ERROR] Traceback (most recent call last):
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 1028, in main
+    if claim_task(task):
+       ^^^^^^^^^^^^^^^^
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 422, in claim_task
+    atomic_save_json(QUEUE_INDEX, index)
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 101, in atomic_save_json
+    os.rename(tmp, str(path))  # atomic on same filesystem
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+FileExistsError: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmpzieuam04.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+
+2026-12-17 21:57:52,108 [INFO] Sleeping 300s until next poll...
+2026-12-17 22:02:52,106 [INFO] Polling for tasks (interval: 300s, processed: 0)
+2026-12-17 22:02:52,185 [INFO] Polled queue: 19 available tasks (signal: 0.0)
+2026-12-17 22:02:52,196 [ERROR] Error processing task bounty-001-cisa: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmpxogvsah1.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+2026-12-17 22:02:52,196 [ERROR] Traceback (most recent call last):
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 1028, in main
+    if claim_task(task):
+       ^^^^^^^^^^^^^^^^
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 422, in claim_task
+    atomic_save_json(QUEUE_INDEX, index)
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 101, in atomic_save_json
+    os.rename(tmp, str(path))  # atomic on same filesystem
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+FileExistsError: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmpxogvsah1.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+
+2026-12-17 22:02:52,201 [ERROR] Error processing task bounty-002-sparkbountybot: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmp6hprb8oz.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+2026-12-17 22:02:52,201 [ERROR] Traceback (most recent call last):
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 1028, in main
+    if claim_task(task):
+       ^^^^^^^^^^^^^^^^
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 422, in claim_task
+    atomic_save_json(QUEUE_INDEX, index)
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 101, in atomic_save_json
+    os.rename(tmp, str(path))  # atomic on same filesystem
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+FileExistsError: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmp6hprb8oz.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+
+2026-12-17 22:02:52,217 [ERROR] Error processing task bounty-003-nexuswebsite: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmp9oaty7je.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+2026-12-17 22:02:52,217 [ERROR] Traceback (most recent call last):
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 1028, in main
+    if claim_task(task):
+       ^^^^^^^^^^^^^^^^
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 422, in claim_task
+    atomic_save_json(QUEUE_INDEX, index)
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 101, in atomic_save_json
+    os.rename(tmp, str(path))  # atomic on same filesystem
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+FileExistsError: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmp9oaty7je.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+
+2026-12-17 22:02:52,217 [INFO] Sleeping 300s until next poll...
+2026-12-17 22:07:52,216 [INFO] Polling for tasks (interval: 300s, processed: 0)
+2026-12-17 22:07:52,309 [INFO] Polled queue: 19 available tasks (signal: 0.0)
+2026-12-17 22:07:52,320 [ERROR] Error processing task bounty-001-cisa: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmpw1bpm90x.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+2026-12-17 22:07:52,320 [ERROR] Traceback (most recent call last):
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 1028, in main
+    if claim_task(task):
+       ^^^^^^^^^^^^^^^^
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 422, in claim_task
+    atomic_save_json(QUEUE_INDEX, index)
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 101, in atomic_save_json
+    os.rename(tmp, str(path))  # atomic on same filesystem
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+FileExistsError: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmpw1bpm90x.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+
+2026-12-17 22:07:52,331 [ERROR] Error processing task bounty-002-sparkbountybot: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmp6dv4swcr.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+2026-12-17 22:07:52,334 [ERROR] Traceback (most recent call last):
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 1028, in main
+    if claim_task(task):
+       ^^^^^^^^^^^^^^^^
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 422, in claim_task
+    atomic_save_json(QUEUE_INDEX, index)
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 101, in atomic_save_json
+    os.rename(tmp, str(path))  # atomic on same filesystem
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+FileExistsError: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmp6dv4swcr.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+
+2026-12-17 22:07:52,341 [ERROR] Error processing task bounty-003-nexuswebsite: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmptjk1c8iq.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+2026-12-17 22:07:52,341 [ERROR] Traceback (most recent call last):
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 1028, in main
+    if claim_task(task):
+       ^^^^^^^^^^^^^^^^
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 422, in claim_task
+    atomic_save_json(QUEUE_INDEX, index)
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 101, in atomic_save_json
+    os.rename(tmp, str(path))  # atomic on same filesystem
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+FileExistsError: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmptjk1c8iq.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+
+2026-12-17 22:07:52,341 [INFO] Sleeping 300s until next poll...
+2026-12-17 22:12:52,340 [INFO] Polling for tasks (interval: 300s, processed: 0)
+2026-12-17 22:12:52,426 [INFO] Polled queue: 19 available tasks (signal: 0.0)
+2026-12-17 22:12:52,437 [ERROR] Error processing task bounty-001-cisa: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmps0d1ow26.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+2026-12-17 22:12:52,437 [ERROR] Traceback (most recent call last):
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 1028, in main
+    if claim_task(task):
+       ^^^^^^^^^^^^^^^^
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 422, in claim_task
+    atomic_save_json(QUEUE_INDEX, index)
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 101, in atomic_save_json
+    os.rename(tmp, str(path))  # atomic on same filesystem
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+FileExistsError: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmps0d1ow26.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+
+2026-12-17 22:12:52,442 [ERROR] Error processing task bounty-002-sparkbountybot: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmpyqoneima.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+2026-12-17 22:12:52,442 [ERROR] Traceback (most recent call last):
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 1028, in main
+    if claim_task(task):
+       ^^^^^^^^^^^^^^^^
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 422, in claim_task
+    atomic_save_json(QUEUE_INDEX, index)
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 101, in atomic_save_json
+    os.rename(tmp, str(path))  # atomic on same filesystem
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+FileExistsError: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmpyqoneima.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+
+2026-12-17 22:12:52,442 [ERROR] Error processing task bounty-003-nexuswebsite: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmpm58utnxx.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+2026-12-17 22:12:52,442 [ERROR] Traceback (most recent call last):
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 1028, in main
+    if claim_task(task):
+       ^^^^^^^^^^^^^^^^
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 422, in claim_task
+    atomic_save_json(QUEUE_INDEX, index)
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 101, in atomic_save_json
+    os.rename(tmp, str(path))  # atomic on same filesystem
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+FileExistsError: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmpm58utnxx.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+
+2026-12-17 22:12:52,442 [INFO] Sleeping 300s until next poll...
+2026-12-17 22:17:52,453 [INFO] Polling for tasks (interval: 300s, processed: 0)
+2026-12-17 22:17:52,544 [INFO] Polled queue: 19 available tasks (signal: 0.0)
+2026-12-17 22:17:52,544 [ERROR] Error processing task bounty-001-cisa: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmp555352us.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+2026-12-17 22:17:52,558 [ERROR] Traceback (most recent call last):
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 1028, in main
+    if claim_task(task):
+       ^^^^^^^^^^^^^^^^
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 422, in claim_task
+    atomic_save_json(QUEUE_INDEX, index)
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 101, in atomic_save_json
+    os.rename(tmp, str(path))  # atomic on same filesystem
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+FileExistsError: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmp555352us.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+
+2026-12-17 22:17:52,566 [ERROR] Error processing task bounty-002-sparkbountybot: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmp80l2gu77.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+2026-12-17 22:17:52,569 [ERROR] Traceback (most recent call last):
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 1028, in main
+    if claim_task(task):
+       ^^^^^^^^^^^^^^^^
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 422, in claim_task
+    atomic_save_json(QUEUE_INDEX, index)
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 101, in atomic_save_json
+    os.rename(tmp, str(path))  # atomic on same filesystem
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+FileExistsError: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmp80l2gu77.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+
+2026-12-17 22:17:52,576 [ERROR] Error processing task bounty-003-nexuswebsite: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmpftxqcjuh.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+2026-12-17 22:17:52,579 [ERROR] Traceback (most recent call last):
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 1028, in main
+    if claim_task(task):
+       ^^^^^^^^^^^^^^^^
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 422, in claim_task
+    atomic_save_json(QUEUE_INDEX, index)
+  File "C:\Users\regni\.openclaw\workspace\agent-work\scripts\openclaw_coordinator.py", line 101, in atomic_save_json
+    os.rename(tmp, str(path))  # atomic on same filesystem
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+FileExistsError: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\tmpftxqcjuh.tmp' -> 'C:\\Users\\regni\\.openclaw\\workspace\\agent-work\\queue\\index.json'
+
+2026-12-17 22:17:52,579 [INFO] Sleeping 300s until next poll...
