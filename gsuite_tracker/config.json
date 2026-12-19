@@ -1,0 +1,12 @@
+
+{
+  "sheet_id": "",
+  "service_account_key": "gsuite_tracker/service-account.json",
+  "sheet_name": "Bounty Tracker",
+  "columns": [
+    "Bounty ID", "Title", "Reward", "Platform", "Status",
+    "PR/Issue Link", "Benchmark", "Last Updated", "Assignee"
+  ],
+  "bounty_source": "queue/index.json",
+  "bounty_tracking": "bounty_tracking.json"
+}
