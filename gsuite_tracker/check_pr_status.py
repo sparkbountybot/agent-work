@@ -79,5 +79,4 @@ def main():
     if alert:
         print(alert)
 
-if name == 'main':
-    main()
+main()
