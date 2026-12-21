@@ -22,3 +22,5 @@ Thumbs.db
 __pycache__/
 *.pyc
 .pytest_cache/
+gsuite_tracker/token.json
+gsuite_tracker/client_secret.json
