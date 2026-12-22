@@ -92,19 +92,40 @@ logger = logging.getLogger("openclaw-coordinator")
 # --- Helpers ---
 
 def atomic_save_json(path: Path, data: dict) -> None:
-    """Write JSON atomically: temp file then move (safe across instances on Windows)."""
+    """Write JSON atomically: write to temp, rename. Cross-platform safe.
+    
+    On Windows, shutil.move() fails if the destination exists in a way
+    that can't be overwritten (locked file, different volume, etc.).
+    This version handles that by:
+    1. Removing existing target first (if accessible)
+    2. Falling back to os.replace (atomic on POSIX, best-effort on Windows)
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(dir=str(path.parent), suffix='.tmp')
+    tmp = None
+    dest = str(path)  # Always available in except block
     try:
+        fd, tmp = tempfile.mkstemp(dir=str(path.parent), suffix='.tmp')
         with os.fdopen(fd, 'w') as f:
             json.dump(data, f, indent=2)
-        shutil.move(tmp, str(path))  # safe on Windows too
-    except:
-        try:
-            os.unlink(tmp)
-        except:
-            pass
-        raise
+        
+        # Try atomic rename first (works on POSIX, best-effort on Windows)
+        os.replace(tmp, dest)
+    except OSError:
+        # If os.replace fails (Windows can't overwrite locked file),
+        # try the fallback: remove target then move
+        if tmp:
+            try:
+                if os.path.exists(dest):
+                    os.remove(dest)
+                shutil.move(tmp, dest)
+            except:
+                try:
+                    os.unlink(tmp)
+                except:
+                    pass
+                raise
+        else:
+            raise
 
 
 def load_json(path: Path) -> dict:

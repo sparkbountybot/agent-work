@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated": "2026-12-16T18:37:55.453115+00:00",
+  "updated": "2026-12-22T21:30:00Z",
   "tasks": [
     {
       "task_id": "task-001-demo",
@@ -158,7 +158,7 @@
       "priority": "critical",
       "min_signal": 0.0,
       "reward_signal": 0.5,
-      "status": "review_pending",
+      "status": "available",
       "created_by": "nexus-shield-core",
       "created_at": "2026-12-16T01:20:53Z",
       "assigned_to": "openclaw-node",
@@ -168,7 +168,12 @@
       "result_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "task_subtype": "vdp",
       "retry_count": 1,
-      "result_ready": "2026-12-18T04:23:48.850446+00:00"
+      "result_ready": "2026-12-18T04:23:48.850446+00:00",
+      "review_score": 0,
+      "review_notes": "",
+      "review_approved": null,
+      "reviewed_by": "",
+      "claim_attempt": 0
     },
     {
       "task_id": "bounty-002-sparkbountybot",
@@ -185,7 +190,7 @@
       "priority": "high",
       "min_signal": 0.0,
       "reward_signal": 0.4,
-      "status": "review_pending",
+      "status": "available",
       "created_by": "nexus-shield-core",
       "created_at": "2026-12-16T01:20:53Z",
       "assigned_to": "openclaw-node",
@@ -195,7 +200,12 @@
       "result_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "task_subtype": "audit",
       "retry_count": 1,
-      "result_ready": "2026-12-18T04:23:51.730981+00:00"
+      "result_ready": "2026-12-18T04:23:51.730981+00:00",
+      "review_score": 0,
+      "review_notes": "",
+      "review_approved": null,
+      "reviewed_by": "",
+      "claim_attempt": 0
     },
     {
       "task_id": "bounty-003-nexuswebsite",
@@ -212,7 +222,7 @@
       "priority": "high",
       "min_signal": 0.0,
       "reward_signal": 0.4,
-      "status": "review_pending",
+      "status": "available",
       "created_by": "nexus-shield-core",
       "created_at": "2026-12-16T01:20:53Z",
       "assigned_to": "openclaw-node",
@@ -222,7 +232,12 @@
       "result_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "task_subtype": "pentest",
       "retry_count": 1,
-      "result_ready": "2026-12-18T04:23:54.158500+00:00"
+      "result_ready": "2026-12-18T04:23:54.158500+00:00",
+      "review_score": 0,
+      "review_notes": "",
+      "review_approved": null,
+      "reviewed_by": "",
+      "claim_attempt": 0
     },
     {
       "task_id": "bounty-004-huntr",
@@ -593,10 +608,11 @@
     }
   ],
   "stats": {
-    "total": 18,
-    "available": 16,
+    "total": 21,
+    "available": 19,
     "claimed": 0,
     "completed": 1,
-    "failed": 0
+    "failed": 0,
+    "review_pending": 0
   }
 }
