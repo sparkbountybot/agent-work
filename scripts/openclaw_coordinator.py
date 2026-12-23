@@ -67,6 +67,7 @@ if CONFIG_PATH.exists():
         print(f"[WARN] Could not load config: {e}")
 
 
+WORKSPACE = Path(__file__).parent.parent
 # --- Credentials ---
 
 def load_alpaca_creds() -> dict:
@@ -107,7 +108,6 @@ ALPACA_CREDS = load_alpaca_creds()
 
 # --- State ---
 
-WORKSPACE = Path(__file__).parent.parent
 QUEUE_INDEX = WORKSPACE / "queue" / "index.json"
 TASKS_DIR = WORKSPACE / "tasks"
 RESULTS_DIR = WORKSPACE / "results"
