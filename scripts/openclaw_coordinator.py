@@ -67,6 +67,44 @@ if CONFIG_PATH.exists():
         print(f"[WARN] Could not load config: {e}")
 
 
+# --- Credentials ---
+
+def load_alpaca_creds() -> dict:
+    """Load Alpaca credentials from .alpaca file."""
+    creds_file = WORKSPACE / ".." / "secrets" / ".alpaca"
+    if not creds_file.exists():
+        # Try alternate location
+        creds_file = Path(__file__).parent.parent.parent / "secrets" / ".alpaca"
+    
+    if creds_file.exists():
+        try:
+            with open(creds_file) as f:
+                lines = f.read().strip().split('\n')
+            env = {}
+            for line in lines:
+                if '=' in line and not line.startswith('#'):
+                    k, v = line.split('=', 1)
+                    env[k.strip()] = v.strip()
+            if env:
+                print(f"Loaded credentials from {creds_file}")
+                return env
+        except:
+            pass
+    
+    # Fallback: try env vars directly
+    key = os.environ.get("ALPACA_PAPER_API_KEY") or os.environ.get("ALPACA_KEY")
+    secret = os.environ.get("ALPACA_PAPER_API_SECRET") or os.environ.get("ALPACA_SECRET")
+    if key and secret:
+        print("Using Alpaca credentials from environment")
+        return {"ALPACA_KEY": key, "ALPACA_SECRET": secret,
+                "ALPACA_PAPER_API_KEY": key, "ALPACA_PAPER_API_SECRET": secret}
+    
+    print("[WARN] No Alpaca credentials found. Set ALPACA_KEY/ALPACA_SECRET or place .alpaca in secrets/")
+    return {}
+
+ALPACA_CREDS = load_alpaca_creds()
+
+
 # --- State ---
 
 WORKSPACE = Path(__file__).parent.parent
@@ -92,40 +130,28 @@ logger = logging.getLogger("openclaw-coordinator")
 # --- Helpers ---
 
 def atomic_save_json(path: Path, data: dict) -> None:
-    """Write JSON atomically: write to temp, rename. Cross-platform safe.
-    
-    On Windows, shutil.move() fails if the destination exists in a way
-    that can't be overwritten (locked file, different volume, etc.).
-    This version handles that by:
-    1. Removing existing target first (if accessible)
-    2. Falling back to os.replace (atomic on POSIX, best-effort on Windows)
-    """
+    """Write JSON safely to disk. Cross-platform safe for Windows."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = None
-    dest = str(path)  # Always available in except block
+    
+    # Strategy: write directly, then rename from temp
+    # On Windows, os.replace WILL overwrite existing files (Python 3+)
     try:
         fd, tmp = tempfile.mkstemp(dir=str(path.parent), suffix='.tmp')
         with os.fdopen(fd, 'w') as f:
             json.dump(data, f, indent=2)
-        
-        # Try atomic rename first (works on POSIX, best-effort on Windows)
-        os.replace(tmp, dest)
+        # os.replace is atomic and overwrites on both Windows and POSIX
+        os.replace(tmp, str(path))
+        return
     except OSError:
-        # If os.replace fails (Windows can't overwrite locked file),
-        # try the fallback: remove target then move
-        if tmp:
-            try:
-                if os.path.exists(dest):
-                    os.remove(dest)
-                shutil.move(tmp, dest)
-            except:
-                try:
-                    os.unlink(tmp)
-                except:
-                    pass
-                raise
-        else:
-            raise
+        pass
+    
+    # Ultimate fallback: write directly (not atomic, but works on Windows)
+    try:
+        with open(str(path), 'w') as f:
+            json.dump(data, f, indent=2)
+        return
+    except:
+        raise
 
 
 def load_json(path: Path) -> dict:
@@ -571,7 +597,7 @@ def execute_finance_task(task: dict) -> tuple:
                 capture_output=True,
                 text=True,
                 timeout=180,
-                env={**os.environ, "PYTHONPATH": str(Path(__file__).parent.parent)},
+                env={**os.environ, "PYTHONPATH": str(Path(__file__).parent.parent), **ALPACA_CREDS},
             )
 
             output = result.stdout
@@ -613,7 +639,7 @@ def execute_finance_task(task: dict) -> tuple:
                 capture_output=True,
                 text=True,
                 timeout=120,
-                env={**os.environ, "PYTHONPATH": str(Path(__file__).parent.parent)},
+                env={**os.environ, "PYTHONPATH": str(Path(__file__).parent.parent), **ALPACA_CREDS},
             )
 
             output = result.stdout
@@ -650,7 +676,7 @@ def execute_finance_task(task: dict) -> tuple:
                 capture_output=True,
                 text=True,
                 timeout=120,
-                env={**os.environ, "PYTHONPATH": str(Path(__file__).parent.parent)},
+                env={**os.environ, "PYTHONPATH": str(Path(__file__).parent.parent), **ALPACA_CREDS},
             )
 
             output = result.stdout
