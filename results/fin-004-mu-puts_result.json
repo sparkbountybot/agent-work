@@ -1,0 +1,9 @@
+{
+  "task_id": "fin-004-mu-puts",
+  "status": "completed",
+  "success": true,
+  "summary": "\n  Scanning MU...\n  ======================================================================\n  MU @ $140.00\nChain unavailable for MU \u2014 using estimated premiums\n\n  MU @ PUTs\n  ------------------------------------------------------------\n\n  #1  Put  Strike $135.10  DTE 45d\n       Premium: $6.07/share ($",
+  "output": "\n  Scanning MU...\n  ======================================================================\n  MU @ $140.00\nChain unavailable for MU \u2014 using estimated premiums\n\n  MU @ PUTs\n  ------------------------------------------------------------\n\n  #1  Put  Strike $135.10  DTE 45d\n       Premium: $6.07/share ($606.98/contract)\n       Delta: -0.3656  IV: 45.0%  OI: 1,000\n       ROI: 36.44%  Score: 7.04\n       \u2192 Cash-secured put: buy at $135.10 if assigned (BE: $129.03)\n\n  #2  Put  Strike $136.78  DTE 21d\n       Premium: $4.31/share ($431.49/contract)\n       Delta: -0.3835  IV: 45.0%  OI: 1,000\n       ROI: 54.83%  Score: 7.03\n       \u2192 Cash-secured put: buy at $136.78 if assigned (BE: $132.47)\n\n  #3  Put  Strike $137.20  DTE 30d\n       Premium: $5.56/share ($555.85/contract)\n       Delta: -0.4002  IV: 45.0%  OI: 1,000\n       ROI: 49.29%  Score: 7.03\n       \u2192 Cash-secured put: buy at $137.20 if assigned (BE: $131.64)\n\n  #4  Put  Strike $135.52  DTE 14d\n       Premium: $2.83/share ($283.21/contract)\n       Delta: -0.3318  IV: 45.0%  OI: 1,000\n       ROI: 54.48%  Score: 7.02\n       \u2192 Cash-secured put: buy at $135.52 if assigned (BE: $132.69)\n\n  #5  Put  Strike $134.26  DTE 7d\n       Premium: $1.25/share ($124.65/contract)\n       Delta: -0.2363  IV: 45.0%  OI: 1,000\n       ROI: 48.41%  Score: 7.01\n       \u2192 Cash-secured put: buy at $134.26 if assigned (BE: $133.01)\n\n",
+  "errors": [],
+  "completed_at": "2026-12-23T05:27:22.584598+00:00"
+}

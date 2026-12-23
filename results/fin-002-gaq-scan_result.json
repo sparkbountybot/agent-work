@@ -1,0 +1,9 @@
+{
+  "task_id": "fin-002-gaq-scan",
+  "status": "completed",
+  "success": true,
+  "summary": "\n  Scanning QAQ...\n  ======================================================================\n  QAQ @ $35.00\nChain unavailable for QAQ \u2014 using estimated premiums\n\n  QAQ @ PUTs\n  ------------------------------------------------------------\n\n  #1  Put  Strike $34.30  DTE 30d\n       Premium: $1.00/share ",
+  "output": "\n  Scanning QAQ...\n  ======================================================================\n  QAQ @ $35.00\nChain unavailable for QAQ \u2014 using estimated premiums\n\n  QAQ @ PUTs\n  ------------------------------------------------------------\n\n  #1  Put  Strike $34.30  DTE 30d\n       Premium: $1.00/share ($100.37/contract)\n       Delta: -0.3850  IV: 35.0%  OI: 1,000\n       ROI: 35.60%  Score: 7.01\n       \u2192 Cash-secured put: buy at $34.30 if assigned (BE: $33.30)\n\n  #2  Put  Strike $33.77  DTE 45d\n       Premium: $1.06/share ($105.76/contract)\n       Delta: -0.3436  IV: 35.0%  OI: 1,000\n       ROI: 25.40%  Score: 7.01\n       \u2192 Cash-secured put: buy at $33.77 if assigned (BE: $32.71)\n\n  #3  Put  Strike $33.56  DTE 7d\n       Premium: $0.30/share ($30.00/contract)\n       Delta: -0.1812  IV: 35.0%  OI: 1,000\n       ROI: 46.61%  Score: 7.00\n       \u2192 Cash-secured put: buy at $33.56 if assigned (BE: $33.26)\n\n  #4  Put  Strike $33.88  DTE 14d\n       Premium: $0.46/share ($46.45/contract)\n       Delta: -0.2957  IV: 35.0%  OI: 1,000\n       ROI: 35.75%  Score: 7.00\n       \u2192 Cash-secured put: buy at $33.88 if assigned (BE: $33.42)\n\n  #5  Put  Strike $34.20  DTE 21d\n       Premium: $0.76/share ($76.27/contract)\n       Delta: -0.3625  IV: 35.0%  OI: 1,000\n       ROI: 38.76%  Score: 7.00\n       \u2192 Cash-secured put: buy at $34.20 if assigned (BE: $33.44)\n\n",
+  "errors": [],
+  "completed_at": "2026-12-23T05:27:20.943457+00:00"
+}

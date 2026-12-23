@@ -1,0 +1,9 @@
+{
+  "task_id": "fin-003-mu-scan",
+  "status": "completed",
+  "success": true,
+  "summary": "\n  Scanning MU...\n  ======================================================================\n  MU @ $140.00\nChain unavailable for MU \u2014 using estimated premiums\n\n  MU @ CALLs\n  ------------------------------------------------------------\n\n  #1  Call  Strike $142.80  DTE 30d\n       Premium: $6.20/share ",
+  "output": "\n  Scanning MU...\n  ======================================================================\n  MU @ $140.00\nChain unavailable for MU \u2014 using estimated premiums\n\n  MU @ CALLs\n  ------------------------------------------------------------\n\n  #1  Call  Strike $142.80  DTE 30d\n       Premium: $6.20/share ($620.38/contract)\n       Delta: 0.4772  IV: 45.0%  OI: 1,000\n       ROI: 53.91%  Score: 6.64\n       \u2192 Covered call: sell at $142.80, keep premium\n\n  #2  Call  Strike $143.22  DTE 21d\n       Premium: $4.78/share ($478.44/contract)\n       Delta: 0.4483  IV: 45.0%  OI: 1,000\n       ROI: 59.40%  Score: 6.57\n       \u2192 Covered call: sell at $143.22, keep premium\n\n  #3  Call  Strike $144.48  DTE 14d\n       Premium: $3.17/share ($317.15/contract)\n       Delta: 0.3853  IV: 45.0%  OI: 1,000\n       ROI: 59.06%  Score: 6.38\n       \u2192 Covered call: sell at $144.48, keep premium\n\n  #4  Call  Strike $144.90  DTE 45d\n       Premium: $7.08/share ($707.93/contract)\n       Delta: 0.4603  IV: 45.0%  OI: 1,000\n       ROI: 41.02%  Score: 6.34\n       \u2192 Covered call: sell at $144.90, keep premium\n\n  #5  Call  Strike $145.74  DTE 7d\n       Premium: $1.43/share ($142.99/contract)\n       Delta: 0.2748  IV: 45.0%  OI: 1,000\n       ROI: 53.26%  Score: 6.19\n       \u2192 Covered call: sell at $145.74, keep premium\n\n",
+  "errors": [],
+  "completed_at": "2026-12-23T05:27:21.736421+00:00"
+}

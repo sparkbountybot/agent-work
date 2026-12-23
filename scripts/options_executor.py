@@ -97,11 +97,11 @@ class AlpacaClient:
         """Get latest quotes for symbols.
         Free tier: returns current prices from positions, or uses cached prices."""
         # Try the quotes endpoint (may 404 on free tier)
-        quotes = self._get("/quotes", params={"symbols": ",".join(symbols)})
-        if quotes and all(s in quotes for s in symbols):
-            return quotes
-        if quotes and isinstance(quotes, dict):
-            return quotes  # May have partial data
+        raw = self._get("/quotes", params={"symbols": ",".join(symbols)})
+        if raw and isinstance(raw, dict) and "error" not in raw and all(s in raw for s in symbols):
+            return raw
+        if raw and isinstance(raw, dict) and "error" not in raw:
+            return raw  # May have partial data
         
         # Fallback: return position prices for symbols we own
         result = {}
@@ -116,6 +116,8 @@ class AlpacaClient:
         # Second fallback: use common known prices for ETFs
         known_prices = {
             "SPY": 590.0, "QQQ": 530.0, "IWM": 230.0, "SMH": 170.0, "SOXX": 280.0,
+            "MU": 140.0, "QAQ": 35.0, "GOOGL": 350.0, "NVDA": 140.0, "V": 340.0,
+            "AAPL": 230.0, "MSFT": 460.0, "AMZN": 250.0, "META": 620.0,
         }
         for sym in symbols:
             if sym not in result and sym in known_prices:

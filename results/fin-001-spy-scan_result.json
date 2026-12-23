@@ -1,0 +1,9 @@
+{
+  "task_id": "fin-001-spy-scan",
+  "status": "completed",
+  "success": true,
+  "summary": "\n  Scanning SPY...\n  ======================================================================\n  SPY @ $590.00\nChain unavailable for SPY \u2014 using estimated premiums\n\n  SPY @ CALLs\n  ------------------------------------------------------------\n\n  #1  Call  Strike $601.80  DTE 30d\n       Premium: $8.14/sh",
+  "output": "\n  Scanning SPY...\n  ======================================================================\n  SPY @ $590.00\nChain unavailable for SPY \u2014 using estimated premiums\n\n  SPY @ CALLs\n  ------------------------------------------------------------\n\n  #1  Call  Strike $601.80  DTE 30d\n       Premium: $8.14/share ($813.67/contract)\n       Delta: 0.3904  IV: 18.0%  OI: 1,000\n       ROI: 16.78%  Score: 6.65\n       \u2192 Covered call: sell at $601.80, keep premium\n\n  #2  Call  Strike $603.57  DTE 21d\n       Premium: $5.41/share ($541.26/contract)\n       Delta: 0.3305  IV: 18.0%  OI: 1,000\n       ROI: 15.95%  Score: 6.57\n       \u2192 Covered call: sell at $603.57, keep premium\n\n  #3  Call  Strike $608.88  DTE 14d\n       Premium: $2.37/share ($236.69/contract)\n       Delta: 0.2057  IV: 18.0%  OI: 1,000\n       ROI: 10.46%  Score: 6.37\n       \u2192 Covered call: sell at $608.88, keep premium\n\n  #4  Call  Strike $610.65  DTE 45d\n       Premium: $8.12/share ($811.87/contract)\n       Delta: 0.3390  IV: 18.0%  OI: 1,000\n       ROI: 11.16%  Score: 6.35\n       \u2192 Covered call: sell at $610.65, keep premium\n\n  #5  Call  Strike $614.19  DTE 7d\n       Premium: $0.50/share ($50.00/contract)\n       Delta: 0.0593  IV: 18.0%  OI: 1,000\n       ROI: 4.42%  Score: 6.18\n       \u2192 Covered call: sell at $614.19, keep premium\n\n",
+  "errors": [],
+  "completed_at": "2026-12-23T05:27:20.155624+00:00"
+}

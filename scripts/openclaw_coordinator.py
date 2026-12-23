@@ -401,7 +401,7 @@ def _add_feedback(message: str, sender: str, priority: str = "medium", related_t
     """Add an item to the feedback channel."""
     try:
         import tempfile
-        feedback_file = REPO_ROOT / "feedback.json"
+        feedback_file = WORKSPACE / "feedback.json"
         
         if feedback_file.exists():
             with open(feedback_file) as f:
