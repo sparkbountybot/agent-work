@@ -7,5 +7,36 @@
   "output": "",
   "errors": [],
   "result_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "completed_at": "2026-12-23T05:21:04.436848+00:00"
+  "completed_at": "2026-12-23T05:21:04.436848+00:00",
+  "test_results": {
+    "test1_catalog_fetch": {
+      "status": "PASS"
+    },
+    "test2_cve_extraction": {
+      "status": "PASS"
+    },
+    "test3_vendor_count": {
+      "status": "PASS"
+    },
+    "test4_relevance": {
+      "status": "PASS"
+    },
+    "test5_output_format": {
+      "status": "PASS"
+    }
+  },
+  "top_vendors": {
+    "Microsoft": 396,
+    "Cisco": 106,
+    "Apple": 99,
+    "Adobe": 84,
+    "Google": 78,
+    "Oracle": 46,
+    "Apache": 45,
+    "Ivanti": 38,
+    "Fortinet": 34,
+    "Linux": 33
+  },
+  "nexus_relevant_count": 41,
+  "scan_date": "2026-12-24"
 }
