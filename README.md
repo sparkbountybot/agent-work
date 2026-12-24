@@ -1,59 +1,146 @@
-# Agent-Work — OpenClaw Integration
+# Sentry Forge
 
-This repo is for the AI agent (Hermes) to delegate tasks to Andy's PC via OpenClaw.
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](https://github.com/sparkbountybot/sentry-forge/blob/main/LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
+[![Workflow Status](https://github.com/sparkbountybot/sentry-forge/actions/workflows/auto-bounty-scan.yml/badge.svg)](https://github.com/sparkbountybot/sentry-forge/actions)
 
-## How to find tasks
-OpenClaw should check this repo regularly for new tasks in the `tasks/` folder.
+## Automated security research, bounty hunting, and agent coordination platform
 
-## Current tasks
+Sentry Forge automates the entire security bounty lifecycle: **discovery → triage → investigation → report submission → follow-up tracking**. It's designed for researchers who want consistent, trackable bounty hunting without losing momentum between sessions.
 
-### CRITICAL
-- **bounty-001-cisa**: CISA Known Exploited Vulnerabilities Scan
+---
 
-### HIGH
-- **bounty-002-sparkbountybot**: SparkBountyBot Repo Security Audit
-- **bounty-003-nexuswebsite**: NexusShield Website Pentest
-- **bounty-008-ai-llm**: AI Model Provider — LLM/API Security Audit
-- **bounty-010-saas**: Popular SaaS — API & Auth Vulnerability Hunt
-- **bounty-f29e72b026**: Bounty: Immunefi: Before launch Web3 Bounty
-- **bounty-22f04578bf**: Bounty: Immunefi: Bug Bounty Programs Web3 Bounty
+## Architecture
 
-### MEDIUM
-- **bounty-004-huntr**: Huntr Platform — New Bug Bounty Programs
-- **bounty-005-hackerone**: HackerOne — New & Active Programs
-- **bounty-006-github-advisory**: GitHub Advisory Database — Exploitability Check
-- **bounty-007-cloudscan**: Cloud Provider Security — Public Misconfiguration Scanner
-- **bounty-009-defi**: DeFi Protocol — Smart Contract & API Bounty Programs
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    SENTRY FORGE PLATFORM                        │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│  Discovery Engine                                               │
+│  ├── bounty_scanner.py         Scan HackerOne/Bugcrowd/          │
+│  │                             Immunefi for new bounties         │
+│  ├── bounty_monitor.py       Track active programs & payouts     │
+│  └── bounty_hunter.py       Rank programs by ROI/competition     │
+│                                                                 │
+│  Investigation Engine                                           │
+│  ├── bounty_executor.py      Automated vulnerability scanning    │
+│  ├── bounty_tracker.csv    Track findings & bounty status        │
+│  ├── feedback.py             Report quality feedback loop        │
+│  └── bounty_checklist.py   Pre-submission validation           │
+│                                                                 │
+│  Coordination Layer                                             │
+│  ├── task_queue.py           Manage task state & priorities      │
+│  ├── task_runner.sh          Execute tasks sequentially          │
+│  ├── task_sync.sh            Sync local ↔ GitHub state           │
+│  └── options_executor.py     Handle task-specific options        │
+│                                                                 │
+│  Monitoring & Reporting                                         │
+│  ├── dashboard.py            Web dashboard (Planned v2)          │
+│  ├── github_monitor.py     Monitor GitHub issues/PRs           │
+│  └── google_tracker.py     Sync to Google Sheets               │
+│                                                                 │
+├─────────────────────────────────────────────────────────────────┤
+│  GitHub Actions                                                 │
+│  ├── auto-bounty-scan.yml      Scheduled bounty scanning         │
+│  └── auto-bounty.yml           Auto-submission workflow         │
+└─────────────────────────────────────────────────────────────────┘
+```
 
-### LOW
-- **fin-005-ui-proxy**: UI (Ubiquiti) Sector Proxy Scan
+## Project Structure
 
-## File structure
 ```
 agent-work/
-├── tasks/              ← OpenClaw reads tasks from here
-├── in-progress/        ← Tasks being worked on
-├── results/            ← Completed work
-├── deliverables/       ← Files to deploy to Andy's PC
-├── scripts/            ← Helper scripts
-├── gsuite_tracker/     ← Google Sheets sync
-└── README.md           ← This file
+├── scripts/                    Core automation scripts
+│   ├── auto_bounty_scanner.py  Scans for new bounty opportunities
+│   ├── bounty_executor.py      Runs vulnerability scans
+│   ├── bounty_hunter.py        Ranks programs by ROI metrics
+│   ├── bounty_monitor.py       Tracks active programs & payouts
+│   ├── bounty_tracker.csv      CSV tracker for findings
+│   ├── bounty_checklist.py     Pre-submission validation
+│   ├── feedback.py             Quality feedback loop
+│   ├── task_queue.py           Task state management
+│   ├── task_runner.sh          Sequential task execution
+│   ├── task_sync.sh            GitHub ↔ local sync
+│   ├── options_executor.py     Task-specific option handling
+│   ├── github-monitor.py       GitHub issue/PR monitoring
+│   └── dashboard.py            (Planned web dashboard)
+├── tasks/                      Active task files
+│   └── bounty-001-cisa.md      CISA KEV scan task
+├── queue/                      Task queue index
+│   └── index.json              JSON index of all tasks
+├── deliverables/               Completed deliverables
+├── results/                    Scan outputs & evidence
+└── .github/workflows/          GitHub Actions CI
+    ├── auto-bounty-scan.yml    Bounty scanning schedule
+    └── auto-bounty.yml         Auto-submission workflow
 ```
 
-## How it works
-1. Hermes creates tasks in `tasks/` → pushes to GitHub
-2. OpenClaw pulls the repo, sees available tasks
-3. OpenClaw executes the task steps (copy files, modify code, build, test)
-4. OpenClaw submits results to `results/` → Hermes reviews
+## Getting Started
 
-## Quick commands for OpenClaw
-- Check for new tasks: `cd ~/agent-work && git pull origin main && ls tasks/`
-- Read a task: `cat tasks/<task_id>.md`
-- Execute task: Follow the steps in the task file
-- Submit result: Move task to `in-progress/` when started, move to `results/` when done
+### Prerequisites
 
-## Important notes
-- All commands should be PowerShell (Andy's PC runs Windows)
-- Use `cd ~/agent-work` or `cd ~/tt-metal` for directory navigation
-- Copy/paste commands exactly as shown in task files
-- Report errors back to Hermes via this repo or direct message
+- Python 3.10+
+- GitHub token with `repo` and `workflow` scopes
+- Google OAuth credentials (for Sheet sync)
+
+### Installation
+
+```bash
+cd scripts/
+pip install requests pandas  # Core dependencies
+```
+
+### Quick Start
+
+1. **Configure credentials**: Add your GitHub token to `.github/workflows/` secrets or environment
+2. **Run scans**: `python scripts/auto_bounty_scanner.py`
+3. **Review tasks**: Check `tasks/` directory for active bounty investigations
+4. **Check workflows**: GitHub Actions run automatically on schedule (every 6 hours)
+
+### Workflow Status
+
+- ✅ `auto-bounty-scan.yml` — Scans for new bounties every 6 hours
+- ✅ `auto-bounty.yml` — Processes discovered bounties and tracks submissions
+- Both workflows use `GITHUB_TOKEN` and should pass successfully
+
+## Core Scripts
+
+| Script | Purpose |
+|--------|---------|
+| `auto_bounty_scanner.py` | Scans HackerOne, Bugcrowd, and other platforms for new bounties |
+| `bounty_hunter.py` | Ranks bounty programs by expected return on investment |
+| `bounty_monitor.py` | Tracks active programs, payout history, and competition |
+| `bounty_executor.py` | Executes vulnerability scans against discovered targets |
+| `bounty_checklist.py` | Validates reports before submission |
+| `task_queue.py` | Manages task priorities and state transitions |
+| `task_runner.sh` | Executes tasks in priority order |
+| `task_sync.sh` | Synchronizes local state with GitHub |
+
+## Monitoring
+
+- **GitHub Issues**: Monitored via `github-monitor.py` and GitHub Actions
+- **Google Sheets**: Project Tracker synced via Google Sheets API
+- **Email**: Gmail monitoring via Google API (sparkbountybot@gmail.com)
+
+## License
+
+Apache-2.0 — See [LICENSE](LICENSE) for details.
+
+## Contributing
+
+Contributions welcome. Please follow these guidelines:
+
+1. Keep scripts modular and well-documented
+2. Add tests for new functionality
+3. Update documentation when adding features
+4. Use clear commit messages
+
+## Contact
+
+- **GitHub**: [sparkbountybot](https://github.com/sparkbountybot)
+- **Email**: spark@sparkbountybot.com
+
+---
+
+*Sentry Forge — Automate. Investigate. Submit. Track.*
