@@ -1,161 +1,7 @@
 {
-  "version": "1.0",
-  "updated": "2026-12-22T21:30:00Z",
+  "version": "1.1",
+  "updated": "2026-12-24T14:34:23Z",
   "tasks": [
-    {
-      "task_id": "task-001-demo",
-      "source": "nexus-distributed",
-      "task_type": "python",
-      "title": "Hello World - Network Registration",
-      "description": "Test task to verify node connectivity",
-      "command": "print('Hello from NexusDistributed node')",
-      "timeout": 60,
-      "min_signal": 0.0,
-      "reward_signal": 0.1,
-      "status": "available",
-      "created_at": "2026-12-15T15:40:00Z",
-      "legacy_id": "TASK-task_hello-world---network-registra"
-    },
-    {
-      "task_id": "nexus-ab859b29",
-      "legacy_id": "TASK-001_test-bounty-scan",
-      "title": "Test Bounty Scan",
-      "description": "Scan a VDP for vulnerabilities",
-      "command": "print('scan complete')",
-      "task_type": "python",
-      "priority": "high",
-      "min_signal": 0.0,
-      "reward_signal": 0.2,
-      "status": "completed",
-      "assigned_to": "openclaw-node",
-      "created_by": "nexus-shield-core",
-      "created_at": "2026-12-15T15:40:34.687962+00:00",
-      "completed_at": "2026-12-15T15:42:49.176427+00:00",
-      "result_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "task_id": "fin-001-spy-scan",
-      "source": "orchestrator",
-      "task_type": "finance",
-      "title": "SPY Covered Call Scan",
-      "description": "Scan SPY for covered call opportunities with 2-5% OTM, 5-15 DTE",
-      "task_params": {
-        "action": "scan",
-        "symbol": "SPY",
-        "direction": "call",
-        "min_premium": 0.5,
-        "max_moneyness": 0.05,
-        "min_dte": 5,
-        "max_dte": 15
-      },
-      "priority": "medium",
-      "min_signal": 0.0,
-      "reward_signal": 0.3,
-      "status": "completed",
-      "created_by": "orchestrator",
-      "created_at": "2026-12-15T16:00:00Z",
-      "assigned_to": "openclaw-node",
-      "completed_at": "2026-12-23T05:27:30.248908+00:00",
-      "success": true
-    },
-    {
-      "task_id": "fin-002-gaq-scan",
-      "source": "orchestrator",
-      "task_type": "finance",
-      "title": "QAQ Cash-Secured Put Scan",
-      "description": "Scan QAQ for cash-secured put opportunities - high volatility tech ETF",
-      "task_params": {
-        "action": "scan",
-        "symbol": "QQQ",
-        "direction": "put",
-        "min_premium": 1.0,
-        "max_moneyness": 0.03,
-        "min_dte": 7,
-        "max_dte": 30
-      },
-      "priority": "medium",
-      "min_signal": 0.0,
-      "reward_signal": 0.3,
-      "status": "completed",
-      "created_by": "orchestrator",
-      "created_at": "2026-12-15T16:00:00Z",
-      "assigned_to": "openclaw-node",
-      "completed_at": "2026-12-23T05:27:30.248908+00:00",
-      "success": true
-    },
-    {
-      "task_id": "fin-003-mu-scan",
-      "source": "orchestrator",
-      "task_type": "finance",
-      "title": "MU (Micron) Volatility Scan",
-      "description": "Scan MU for covered calls and cash-secured puts. High DRAM cycle volatility makes MU ideal for premium selling. Look for 2-5% OTM strikes, 7-30 DTE.",
-      "task_params": {
-        "action": "scan",
-        "symbol": "MU",
-        "direction": "call",
-        "min_premium": 1.0,
-        "max_moneyness": 0.05,
-        "min_dte": 7,
-        "max_dte": 30
-      },
-      "priority": "medium",
-      "min_signal": 0.0,
-      "reward_signal": 0.3,
-      "status": "completed",
-      "created_by": "orchestrator",
-      "created_at": "2026-12-15T16:30:00Z",
-      "assigned_to": "openclaw-node",
-      "completed_at": "2026-12-23T05:27:30.248908+00:00",
-      "success": true
-    },
-    {
-      "task_id": "fin-004-mu-puts",
-      "source": "orchestrator",
-      "task_type": "finance",
-      "title": "MU (Micron) Cash-Secured Put Scan",
-      "description": "Scan MU for cash-secured put opportunities. DRAM maker with high beta (1.5-2.0) \u2014 good for premium collection when you want to accumulate shares at a discount.",
-      "task_params": {
-        "action": "scan",
-        "symbol": "MU",
-        "direction": "put",
-        "min_premium": 1.0,
-        "max_moneyness": 0.03,
-        "min_dte": 7,
-        "max_dte": 30
-      },
-      "priority": "medium",
-      "min_signal": 0.0,
-      "reward_signal": 0.3,
-      "status": "completed",
-      "created_by": "orchestrator",
-      "created_at": "2026-12-15T16:30:00Z",
-      "assigned_to": "openclaw-node",
-      "completed_at": "2026-12-23T05:27:30.248908+00:00",
-      "success": true
-    },
-    {
-      "task_id": "fin-005-ui-proxy",
-      "source": "orchestrator",
-      "task_type": "finance",
-      "title": "UI (Ubiquiti) Sector Proxy Scan",
-      "description": "UI has no options chain yet. Scan sector proxies (SOXX, SOXL, NETL) for covered calls. UI is wifi 7 networking \u2014 strong fundamentals but no options listed.",
-      "task_params": {
-        "action": "scan",
-        "symbol": "UI",
-        "direction": "call",
-        "min_premium": 0.5,
-        "max_moneyness": 0.05,
-        "min_dte": 5,
-        "max_dte": 30
-      },
-      "priority": "low",
-      "min_signal": 0.0,
-      "reward_signal": 0.2,
-      "status": "available",
-      "created_by": "orchestrator",
-      "created_at": "2026-12-15T16:35:00Z",
-      "assigned_to": "openclaw-node"
-    },
     {
       "task_id": "bounty-001-cisa",
       "source": "nexus-shield",
@@ -271,86 +117,6 @@
       "reviewed_at": null
     },
     {
-      "task_id": "bounty-004-huntr",
-      "source": "nexus-shield",
-      "task_type": "bounty",
-      "title": "Huntr Platform \u2014 New Bug Bounty Programs",
-      "description": "Monitor Huntr.io for new bounty programs, especially with high payouts ($1000+). Identify programs without many active researchers.",
-      "task_params": {
-        "action": "scan",
-        "symbol": "HUNTR",
-        "direction": "program_hunt",
-        "notes": "Find new programs, high payout, low competition"
-      },
-      "priority": "medium",
-      "min_signal": 0.0,
-      "reward_signal": 0.3,
-      "status": "available",
-      "created_by": "nexus-shield-core",
-      "created_at": "2026-12-16T01:20:53Z",
-      "task_subtype": "program_hunt"
-    },
-    {
-      "task_id": "bounty-005-hackerone",
-      "source": "nexus-shield",
-      "task_type": "bounty",
-      "title": "HackerOne \u2014 New & Active Programs",
-      "description": "Scan HackerOne for new programs launched in last 30 days, programs with open scopes, and programs with payouts above $2000",
-      "task_params": {
-        "action": "scan",
-        "symbol": "HACKERONE",
-        "direction": "program_hunt",
-        "notes": "New programs, open scopes, payouts > $2000"
-      },
-      "priority": "medium",
-      "min_signal": 0.0,
-      "reward_signal": 0.3,
-      "status": "available",
-      "created_by": "nexus-shield-core",
-      "created_at": "2026-12-16T01:20:53Z",
-      "task_subtype": "program_hunt"
-    },
-    {
-      "task_id": "bounty-006-github-advisory",
-      "source": "nexus-shield",
-      "task_type": "bounty",
-      "title": "GitHub Advisory Database \u2014 Exploitability Check",
-      "description": "Monitor GitHub Advisory DB for new CVEs with high exploitability. Cross-reference with our target companies to see if they're affected.",
-      "task_params": {
-        "action": "scan",
-        "symbol": "GITHUB",
-        "direction": "advisory_monitor",
-        "notes": "New CVEs, high exploitability, cross-ref with target companies"
-      },
-      "priority": "medium",
-      "min_signal": 0.0,
-      "reward_signal": 0.3,
-      "status": "available",
-      "created_by": "nexus-shield-core",
-      "created_at": "2026-12-16T01:20:53Z",
-      "task_subtype": "advisory"
-    },
-    {
-      "task_id": "bounty-007-cloudscan",
-      "source": "nexus-shield",
-      "task_type": "bounty",
-      "title": "Cloud Provider Security \u2014 Public Misconfiguration Scanner",
-      "description": "Scan publicly exposed AWS S3 buckets, Azure Blob Storage, GCP Cloud Storage for misconfigurations that could be reported via VDPs.",
-      "task_params": {
-        "action": "scan",
-        "symbol": "CLOUD",
-        "direction": "misconfig_scan",
-        "notes": "AWS S3, Azure Blob, GCP Storage misconfigs"
-      },
-      "priority": "medium",
-      "min_signal": 0.0,
-      "reward_signal": 0.3,
-      "status": "available",
-      "created_by": "nexus-shield-core",
-      "created_at": "2026-12-16T01:20:53Z",
-      "task_subtype": "cloudscan"
-    },
-    {
       "task_id": "bounty-008-ai-llm",
       "source": "nexus-shield",
       "task_type": "bounty",
@@ -369,26 +135,6 @@
       "created_by": "nexus-shield-core",
       "created_at": "2026-12-16T01:20:53Z",
       "task_subtype": "audit"
-    },
-    {
-      "task_id": "bounty-009-defi",
-      "source": "nexus-shield",
-      "task_type": "bounty",
-      "title": "DeFi Protocol \u2014 Smart Contract & API Bounty Programs",
-      "description": "Monitor Immunefi, Hacken, Code4rena for new DeFi bounty programs. Focus on protocols with high TVL and recent code changes.",
-      "task_params": {
-        "action": "scan",
-        "symbol": "DEFI",
-        "direction": "blockchain_bounty",
-        "notes": "Immunefi/Hacken/Code4rena \u2014 high TVL, recent changes"
-      },
-      "priority": "medium",
-      "min_signal": 0.0,
-      "reward_signal": 0.3,
-      "status": "available",
-      "created_by": "nexus-shield-core",
-      "created_at": "2026-12-16T01:20:53Z",
-      "task_subtype": "blockchain"
     },
     {
       "task_id": "bounty-010-saas",
@@ -569,73 +315,227 @@
       ]
     },
     {
-      "task_id": "bounty-test-20261216183755",
-      "title": "Test Bounty: vdp Scanner",
-      "task_type": "bounty",
-      "task_subtype": "vdp",
+      "task_id": "fin-001-spy-scan",
+      "source": "orchestrator",
+      "task_type": "finance",
+      "title": "SPY Covered Call Scan",
+      "description": "Scan SPY for covered call opportunities with 2-5% OTM, 5-15 DTE",
+      "task_params": {
+        "action": "scan",
+        "symbol": "SPY",
+        "direction": "call",
+        "min_premium": 0.5,
+        "max_moneyness": 0.05,
+        "min_dte": 5,
+        "max_dte": 15
+      },
       "priority": "medium",
       "min_signal": 0.0,
-      "params": {
-        "action": "vdp",
-        "target": "github.com"
-      },
-      "status": "available",
-      "created_at": "2026-12-16T18:37:55.453025+00:00",
-      "assigned_to": "",
-      "assigned_by": "push-test-task",
-      "steps": [
-        "Run the bounty executor against the target",
-        "Collect findings",
-        "Generate a report",
-        "Submit results back to queue"
-      ],
-      "description": "Scan for vdp vulnerabilities and security issues. Follow the standard bounty hunter workflow: discover, analyze, validate, report."
+      "reward_signal": 0.3,
+      "status": "completed",
+      "created_by": "orchestrator",
+      "created_at": "2026-12-15T16:00:00Z",
+      "assigned_to": "openclaw-node",
+      "completed_at": "2026-12-23T05:27:30.248908+00:00",
+      "success": true
     },
     {
-      "task_id": "bounty-ttmetal-welford-69291",
-      "title": "Bounty: TT-Metal Welford Reduce Parallel (PR #69291)",
-      "description": "Multi-core Welford reduce implementation. Benchmarks verified on ARM64 Blackhole simulator.",
-      "task_type": "bounty",
-      "task_subtype": "performance",
-      "priority": "critical",
-      "min_signal": 0.9,
-      "params": {
-        "repo": "tenstorrent/tt-metal",
-        "issue": "69121",
-        "pr": "69291",
-        "platform": "github",
-        "reward": "$5000",
-        "assignee": "sparkbountybot",
-        "benchmark_url": "https://github.com/tenstorrent/tt-metal/pull/69291#issuecomment-7860152950"
+      "task_id": "fin-002-gaq-scan",
+      "source": "orchestrator",
+      "task_type": "finance",
+      "title": "QAQ Cash-Secured Put Scan",
+      "description": "Scan QAQ for cash-secured put opportunities - high volatility tech ETF",
+      "task_params": {
+        "action": "scan",
+        "symbol": "QQQ",
+        "direction": "put",
+        "min_premium": 1.0,
+        "max_moneyness": 0.03,
+        "min_dte": 7,
+        "max_dte": 30
       },
-      "status": "awaiting_merge",
-      "created_at": "2026-12-19T00:00:00Z",
-      "assigned_to": "sparkbountybot",
-      "assigned_by": "orchestrator",
-      "steps": [
-        "Implement parallel Welford",
-        "Run benchmarks",
-        "Submit PR",
-        "Monitor merge"
-      ],
-      "checklist": [
-        {
-          "step": "code",
-          "done": true
-        },
-        {
-          "step": "benchmarks",
-          "done": true
-        },
-        {
-          "step": "pr",
-          "done": true
-        },
-        {
-          "step": "merge",
-          "done": false
-        }
-      ]
+      "priority": "medium",
+      "min_signal": 0.0,
+      "reward_signal": 0.3,
+      "status": "completed",
+      "created_by": "orchestrator",
+      "created_at": "2026-12-15T16:00:00Z",
+      "assigned_to": "openclaw-node",
+      "completed_at": "2026-12-23T05:27:30.248908+00:00",
+      "success": true
+    },
+    {
+      "task_id": "fin-003-mu-scan",
+      "source": "orchestrator",
+      "task_type": "finance",
+      "title": "MU (Micron) Volatility Scan",
+      "description": "Scan MU for covered calls and cash-secured puts. High DRAM cycle volatility makes MU ideal for premium selling. Look for 2-5% OTM strikes, 7-30 DTE.",
+      "task_params": {
+        "action": "scan",
+        "symbol": "MU",
+        "direction": "call",
+        "min_premium": 1.0,
+        "max_moneyness": 0.05,
+        "min_dte": 7,
+        "max_dte": 30
+      },
+      "priority": "medium",
+      "min_signal": 0.0,
+      "reward_signal": 0.3,
+      "status": "completed",
+      "created_by": "orchestrator",
+      "created_at": "2026-12-15T16:30:00Z",
+      "assigned_to": "openclaw-node",
+      "completed_at": "2026-12-23T05:27:30.248908+00:00",
+      "success": true
+    },
+    {
+      "task_id": "fin-004-mu-puts",
+      "source": "orchestrator",
+      "task_type": "finance",
+      "title": "MU (Micron) Cash-Secured Put Scan",
+      "description": "Scan MU for cash-secured put opportunities. DRAM maker with high beta (1.5-2.0) \u2014 good for premium collection when you want to accumulate shares at a discount.",
+      "task_params": {
+        "action": "scan",
+        "symbol": "MU",
+        "direction": "put",
+        "min_premium": 1.0,
+        "max_moneyness": 0.03,
+        "min_dte": 7,
+        "max_dte": 30
+      },
+      "priority": "medium",
+      "min_signal": 0.0,
+      "reward_signal": 0.3,
+      "status": "completed",
+      "created_by": "orchestrator",
+      "created_at": "2026-12-15T16:30:00Z",
+      "assigned_to": "openclaw-node",
+      "completed_at": "2026-12-23T05:27:30.248908+00:00",
+      "success": true
+    },
+    {
+      "task_id": "bounty-004-huntr",
+      "source": "nexus-shield",
+      "task_type": "bounty",
+      "title": "Huntr Platform \u2014 New Bug Bounty Programs",
+      "description": "Monitor Huntr.io for new bounty programs, especially with high payouts ($1000+). Identify programs without many active researchers.",
+      "task_params": {
+        "action": "scan",
+        "symbol": "HUNTR",
+        "direction": "program_hunt",
+        "notes": "Find new programs, high payout, low competition"
+      },
+      "priority": "medium",
+      "min_signal": 0.0,
+      "reward_signal": 0.3,
+      "status": "available",
+      "created_by": "nexus-shield-core",
+      "created_at": "2026-12-16T01:20:53Z",
+      "task_subtype": "program_hunt"
+    },
+    {
+      "task_id": "bounty-005-hackerone",
+      "source": "nexus-shield",
+      "task_type": "bounty",
+      "title": "HackerOne \u2014 New & Active Programs",
+      "description": "Scan HackerOne for new programs launched in last 30 days, programs with open scopes, and programs with payouts above $2000",
+      "task_params": {
+        "action": "scan",
+        "symbol": "HACKERONE",
+        "direction": "program_hunt",
+        "notes": "New programs, open scopes, payouts > $2000"
+      },
+      "priority": "medium",
+      "min_signal": 0.0,
+      "reward_signal": 0.3,
+      "status": "available",
+      "created_by": "nexus-shield-core",
+      "created_at": "2026-12-16T01:20:53Z",
+      "task_subtype": "program_hunt"
+    },
+    {
+      "task_id": "bounty-006-github-advisory",
+      "source": "nexus-shield",
+      "task_type": "bounty",
+      "title": "GitHub Advisory Database \u2014 Exploitability Check",
+      "description": "Monitor GitHub Advisory DB for new CVEs with high exploitability. Cross-reference with our target companies to see if they're affected.",
+      "task_params": {
+        "action": "scan",
+        "symbol": "GITHUB",
+        "direction": "advisory_monitor",
+        "notes": "New CVEs, high exploitability, cross-ref with target companies"
+      },
+      "priority": "medium",
+      "min_signal": 0.0,
+      "reward_signal": 0.3,
+      "status": "available",
+      "created_by": "nexus-shield-core",
+      "created_at": "2026-12-16T01:20:53Z",
+      "task_subtype": "advisory"
+    },
+    {
+      "task_id": "bounty-007-cloudscan",
+      "source": "nexus-shield",
+      "task_type": "bounty",
+      "title": "Cloud Provider Security \u2014 Public Misconfiguration Scanner",
+      "description": "Scan publicly exposed AWS S3 buckets, Azure Blob Storage, GCP Cloud Storage for misconfigurations that could be reported via VDPs.",
+      "task_params": {
+        "action": "scan",
+        "symbol": "CLOUD",
+        "direction": "misconfig_scan",
+        "notes": "AWS S3, Azure Blob, GCP Storage misconfigs"
+      },
+      "priority": "medium",
+      "min_signal": 0.0,
+      "reward_signal": 0.3,
+      "status": "available",
+      "created_by": "nexus-shield-core",
+      "created_at": "2026-12-16T01:20:53Z",
+      "task_subtype": "cloudscan"
+    },
+    {
+      "task_id": "bounty-009-defi",
+      "source": "nexus-shield",
+      "task_type": "bounty",
+      "title": "DeFi Protocol \u2014 Smart Contract & API Bounty Programs",
+      "description": "Monitor Immunefi, Hacken, Code4rena for new DeFi bounty programs. Focus on protocols with high TVL and recent code changes.",
+      "task_params": {
+        "action": "scan",
+        "symbol": "DEFI",
+        "direction": "blockchain_bounty",
+        "notes": "Immunefi/Hacken/Code4rena \u2014 high TVL, recent changes"
+      },
+      "priority": "medium",
+      "min_signal": 0.0,
+      "reward_signal": 0.3,
+      "status": "available",
+      "created_by": "nexus-shield-core",
+      "created_at": "2026-12-16T01:20:53Z",
+      "task_subtype": "blockchain"
+    },
+    {
+      "task_id": "fin-005-ui-proxy",
+      "source": "orchestrator",
+      "task_type": "finance",
+      "title": "UI (Ubiquiti) Sector Proxy Scan",
+      "description": "UI has no options chain yet. Scan sector proxies (SOXX, SOXL, NETL) for covered calls. UI is wifi 7 networking \u2014 strong fundamentals but no options listed.",
+      "task_params": {
+        "action": "scan",
+        "symbol": "UI",
+        "direction": "call",
+        "min_premium": 0.5,
+        "max_moneyness": 0.05,
+        "min_dte": 5,
+        "max_dte": 30
+      },
+      "priority": "low",
+      "min_signal": 0.0,
+      "reward_signal": 0.2,
+      "status": "available",
+      "created_by": "orchestrator",
+      "created_at": "2026-12-15T16:35:00Z",
+      "assigned_to": "openclaw-node"
     }
   ],
   "stats": {
