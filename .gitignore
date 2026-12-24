@@ -1,26 +1,32 @@
-# Credentials
-.git-credentials
-*.key
-*.pem
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
 
-# OS files
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
 .DS_Store
 Thumbs.db
 
-# Temporary files
-*.tmp
-*.bak
-*.swp
+# Secrets (never commit)
+*.key
+*.pem
+*.p12
+.env
+.env.*
+.local_auth.json
+
+# Generated
+*.json.bak
 *~
-
-# IDE files
-.vscode/
-.idea/
-*.code-workspace
-
-# Python cache
-__pycache__/
-*.pyc
-.pytest_cache/
-gsuite_tracker/token.json
-gsuite_tracker/client_secret.json
