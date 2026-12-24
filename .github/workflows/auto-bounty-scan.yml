@@ -1,1 +1,71 @@
-name: Test
+name: Auto-Bounty-Scanner
+
+on:
+  schedule:
+    # Every 6 hours
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          repository: sparkbountybot/agent-work
+          path: agent-work
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install deps
+        run: pip install requests
+
+      - name: Scan bounties
+        run: |
+          cd agent-work
+          python3 scripts/auto_bounty_scanner.py
+          echo "Bounty scan complete"
+
+      - name: Process new bounties
+        id: process
+        run: |
+          if [ -f /tmp/new_bounties.json ]; then
+            COUNT=$(python3 -c "import json; print(len(json.load(open('/tmp/new_bounties.json'))))")
+            echo "Found $COUNT new bounties"
+            echo "count=$COUNT" >> "$GITHUB_OUTPUT"
+          else
+            echo "count=0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Generate bounty tasks
+        if: steps.process.outputs.count != '0'
+        run: |
+          mkdir -p agent-work/tasks
+          cd agent-work
+          python3 scripts/auto_generate_tasks.py
+
+      - name: Push bounty tasks
+        if: steps.process.outputs.count != '0'
+        run: |
+          cd agent-work
+          git config user.email "nexus@nexusshield.io"
+          git config user.name "NexusShield Bounty Bot"
+          git add tasks/
+          git commit -m "Auto-scan: Found new bounties" || echo "No new tasks"
+          git push origin main 2>/dev/null || echo "Push skipped (no token or write access)"
+
+  notify:
+    needs: scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Summary
+        run: |
+          echo "=== Bounty Scan Summary ==="
+          echo "Scan completed at $(date -u)"
+          echo "Check /tmp/new_bounties.json for details"
+          echo "New tasks generated in tasks/ folder if any"
