@@ -1,8 +1,8 @@
 # Sentry Forge
 
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](https://github.com/sparkbountybot/sentry-forge/blob/main/LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](https://github.com/sparkbountybot/agent-work/blob/main/LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
-[![Workflow Status](https://github.com/sparkbountybot/sentry-forge/actions/workflows/auto-bounty-scan.yml/badge.svg)](https://github.com/sparkbountybot/sentry-forge/actions)
+[![Workflow Status](https://github.com/sparkbountybot/agent-work/actions/workflows/auto-bounty-scan.yml/badge.svg)](https://github.com/sparkbountybot/agent-work/actions)
 
 ## Automated security research, bounty hunting, and agent coordination platform
 
